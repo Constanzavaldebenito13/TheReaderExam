@@ -1,11 +1,11 @@
-package cl.duoc.thereader.model;
+package org.duocexam.thereaderexam.model;
 
 public class Cliente {
     private String rut;
     private String nombreCompleto;
     private String telefono;
 
-    public Cliente(String rut,String nombreCompleto,String telefono){
+    public Cliente(String rut, String nombreCompleto, String telefono){
 
     }
 

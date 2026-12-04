@@ -1,4 +1,4 @@
-package cl.duoc.thereader.model;
+package org.duocexam.thereaderexam.model;
 
 public enum EstadoLibro {
         DISPONIBLE,
