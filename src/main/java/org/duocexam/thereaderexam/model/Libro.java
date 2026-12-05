@@ -1,71 +1,32 @@
 package org.duocexam.thereaderexam.model;
 
-import org.duocexam.thereaderexam.interfaces.Vendible;
-
-public abstract class Libro implements Vendible {
-
+public abstract class Libro {
     private static final int STOCK_MAXIMO = 10000;
-    private static final int PRECIO_MAXIMO = 1000000;
 
     private final String codigo;
     private String nombre;
     private String autor;
     private String editorial;
     private int stock;
-    private int precioBase;
     private EstadoLibro estado;
+    private Cliente cliente;
 
-    // Constructor
-    protected Libro(String codigo, String nombre,
-                    String autor, String editorial,
-                    int stock, int precioBase) {
-
-        if (codigo == null ||
-                !codigo.matches("[A-Z]{3}[0-9]{3}")) {
+    protected Libro(String codigo, String nombre, String autor,
+                    String editorial, int stock, EstadoLibro estado, Cliente cliente) {
+        if (codigo == null || !codigo.matches("^[A-Z]{3}\\d{3}$")) {
             throw new IllegalArgumentException(
-                    "El código debe tener 3 letras mayúsculas y 3 dígitos.");
+                    "El código debe tener 3 letras mayúsculas y 3 dígitos (ej: TRD101).");
         }
-
         this.codigo = codigo;
 
         setNombre(nombre);
         setAutor(autor);
         setEditorial(editorial);
-        setPrecioBase(precioBase);
-
-        validarStock(stock);
-        this.stock = stock;
-
-        this.estado = stock == 0
-                ? EstadoLibro.AGOTADO
-                : EstadoLibro.DISPONIBLE;
+        setStock(stock);
+        setEstado(estado);
+        setCliente(cliente);
     }
 
-    // Métodos de validación
-    private static String validarTexto(String valor,
-                                       int maximo,
-                                       String campo) {
-
-        if (valor == null || valor.isBlank()
-                || valor.strip().length() > maximo) {
-
-            throw new IllegalArgumentException(
-                    campo + " debe tener entre 1 y "
-                            + maximo + " caracteres.");
-        }
-
-        return valor.strip();
-    }
-
-    private static void validarStock(int stock) {
-
-        if (stock < 0 || stock > STOCK_MAXIMO) {
-            throw new IllegalArgumentException(
-                    "El stock debe estar entre 0 y 10000.");
-        }
-    }
-
-    // Getters y setters
     public String getCodigo() {
         return codigo;
     }
@@ -75,7 +36,12 @@ public abstract class Libro implements Vendible {
     }
 
     public void setNombre(String nombre) {
-        this.nombre = validarTexto(nombre, 150, "Nombre");
+        if (nombre == null || nombre.isBlank()
+                || !nombre.strip().matches("^[a-zA-ZáéíóúÁÉÍÓÚñÑ ]+$")) {
+            throw new IllegalArgumentException(
+                    "El nombre no puede estar vacío y solo debe contener letras.");
+        }
+        this.nombre = nombre.strip();
     }
 
     public String getAutor() {
@@ -83,7 +49,12 @@ public abstract class Libro implements Vendible {
     }
 
     public void setAutor(String autor) {
-        this.autor = validarTexto(autor, 150, "Autor");
+        if (autor == null || autor.isBlank()
+                || !autor.strip().matches("^[a-zA-ZáéíóúÁÉÍÓÚñÑ ]+$")) {
+            throw new IllegalArgumentException(
+                    "El autor no puede estar vacío y solo debe contener letras.");
+        }
+        this.autor = autor.strip();
     }
 
     public String getEditorial() {
@@ -91,89 +62,76 @@ public abstract class Libro implements Vendible {
     }
 
     public void setEditorial(String editorial) {
-        this.editorial = validarTexto(
-                editorial, 100, "Editorial");
+        if (editorial == null || editorial.isBlank()) {
+            throw new IllegalArgumentException("La editorial no puede estar vacía.");
+        }
+        this.editorial = editorial.strip();
     }
 
     public int getStock() {
         return stock;
     }
 
-    public int getPrecioBase() {
-        return precioBase;
-    }
-
-    public void setPrecioBase(int precioBase) {
-
-        if (precioBase < 1 || precioBase > PRECIO_MAXIMO) {
+    public void setStock(int stock) {
+        if (stock < 0 || stock > STOCK_MAXIMO) {
             throw new IllegalArgumentException(
-                    "El precio debe estar entre 1 y 1000000 pesos.");
+                    "El stock debe estar entre 0 y " + STOCK_MAXIMO + ".");
         }
-
-        this.precioBase = precioBase;
+        this.stock = stock;
     }
 
     public EstadoLibro getEstado() {
         return estado;
     }
 
-    // Operaciones de inventario
-    public void ajustarStock(int nuevoStock) {
-
-        validarStock(nuevoStock);
-
-        if (nuevoStock == stock) {
-            return;
+    public void setEstado(EstadoLibro estado) {
+        if (estado == null) {
+            throw new IllegalArgumentException("El estado no puede ser nulo.");
         }
-
-        stock = nuevoStock;
-
-        estado = stock == 0
-                ? EstadoLibro.AGOTADO
-                : EstadoLibro.DISPONIBLE;
+        this.estado = estado;
     }
 
-    public void reponer(int cantidad) {
+    public Cliente getCliente() {
+        return cliente;
+    }
 
-        if (cantidad <= 0
-                || cantidad > STOCK_MAXIMO - stock) {
-
-            throw new IllegalArgumentException(
-                    "Cantidad de reposición inválida.");
+    public void setCliente(Cliente cliente) {
+        if (cliente == null) {
+            throw new IllegalArgumentException("El cliente no puede ser nulo.");
         }
-
-        ajustarStock(stock + cantidad);
+        this.cliente = cliente;
     }
 
-    // Sobrecarga de métodos
-    public void vender() {
-        vender(1);
-    }
-
-    public void vender(int cantidad) {
-
+    // Comportamiento común (C3)
+    public void agregarStock(int cantidad) {
         if (cantidad <= 0) {
-            throw new IllegalArgumentException(
-                    "La cantidad debe ser positiva.");
+            throw new IllegalArgumentException("La cantidad a agregar debe ser positiva.");
         }
-
-        if (cantidad > stock) {
-            throw new IllegalStateException(
-                    "Stock insuficiente.");
-        }
-
-        stock -= cantidad;
-
-        estado = stock == 0
-                ? EstadoLibro.VENDIDO
-                : EstadoLibro.DISPONIBLE;
+        setStock(this.stock + cantidad);
     }
 
-    // Comportamiento que implementarán las clases hijas
-    @Override
-    public abstract int calcularPrecioUnitario();
+    public void descontarStock(int cantidad) {
+        if (cantidad <= 0) {
+            throw new IllegalArgumentException("La cantidad a descontar debe ser positiva.");
+        }
+        if (cantidad > this.stock) {
+            throw new IllegalStateException("Stock insuficiente.");
+        }
+        setStock(this.stock - cantidad);
+    }
 
+    // Avanza según el orden C6: DISPONIBLE -> VENDIDO -> AGOTADO
+    public void avanzarEstado() {
+        switch (this.estado) {
+            case DISPONIBLE -> this.estado = EstadoLibro.VENDIDO;
+            case VENDIDO -> this.estado = EstadoLibro.AGOTADO;
+            case AGOTADO -> throw new IllegalStateException("El libro ya está en el último estado (AGOTADO).");
+        }
+    }
+
+    public abstract String obtenerDetalle();
+
+    public abstract int calcularCostoVenta();
 }
-
 
 
