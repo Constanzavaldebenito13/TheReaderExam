@@ -1,7 +1,6 @@
 package org.duocexam.thereaderexam.model;
 
 public class TapaBlanda extends Libro implements DescuentoBolsillo {
-    public static final int STOCK_MAXIMO_TAPA_BLANDA = 2000;
     private static final int PRECIO_BASE_TAPA_BLANDA = 8000;
     private static final int RECARGO_CLASICO = 3500;
     private static final int DESCUENTO_BOLSILLO = 2500;
@@ -11,20 +10,18 @@ public class TapaBlanda extends Libro implements DescuentoBolsillo {
     private boolean descuentoBolsilloActivo;
 
     public TapaBlanda(String codigo, String nombre, String autor, String editorial,
+                      int stock, EstadoLibro estado,
+                      String tipo, String plastificado) {
+        this(codigo, nombre, autor, editorial, stock, estado, null, tipo, plastificado);
+    }
+
+    public TapaBlanda(String codigo, String nombre, String autor, String editorial,
                       int stock, EstadoLibro estado, Cliente cliente,
                       String tipo, String plastificado) {
         super(codigo, nombre, autor, editorial, stock, estado, cliente);
         setTipo(tipo);
         setPlastificado(plastificado);
         this.descuentoBolsilloActivo = "BOLSILLO".equals(this.tipo);
-        validarTopeTapaBlanda(getStock());
-    }
-
-    private void validarTopeTapaBlanda(int cantidadStock) {
-        if (cantidadStock > STOCK_MAXIMO_TAPA_BLANDA) {
-            throw new IllegalArgumentException(
-                    "El stock de Tapa blanda no puede superar las " + STOCK_MAXIMO_TAPA_BLANDA + " unidades.");
-        }
     }
 
     public String getTipo() {
@@ -77,11 +74,6 @@ public class TapaBlanda extends Libro implements DescuentoBolsillo {
         this.descuentoBolsilloActivo = descuentoBolsilloActivo;
     }
 
-    @Override
-    public void setStock(int stock) {
-        validarTopeTapaBlanda(stock);
-        super.setStock(stock);
-    }
 
     @Override
     public int calcularCostoVenta() {

@@ -12,6 +12,11 @@ public abstract class Libro {
     private Cliente cliente;
 
     protected Libro(String codigo, String nombre, String autor,
+                    String editorial, int stock, EstadoLibro estado) {
+        this(codigo, nombre, autor, editorial, stock, estado, null);
+    }
+
+    protected Libro(String codigo, String nombre, String autor,
                     String editorial, int stock, EstadoLibro estado, Cliente cliente) {
         if (codigo == null || !codigo.matches("^[A-Z]{3}\\d{3}$")) {
             throw new IllegalArgumentException(
@@ -96,9 +101,6 @@ public abstract class Libro {
     }
 
     public void setCliente(Cliente cliente) {
-        if (cliente == null) {
-            throw new IllegalArgumentException("El cliente no puede ser nulo.");
-        }
         this.cliente = cliente;
     }
 
@@ -108,6 +110,10 @@ public abstract class Libro {
             throw new IllegalArgumentException("La cantidad a agregar debe ser positiva.");
         }
         setStock(this.stock + cantidad);
+
+        if (this.estado==EstadoLibro.AGOTADO && this.stock>0){
+            this.estado = EstadoLibro.DISPONIBLE;
+        }
     }
 
     public void descontarStock(int cantidad) {
@@ -118,6 +124,10 @@ public abstract class Libro {
             throw new IllegalStateException("Stock insuficiente.");
         }
         setStock(this.stock - cantidad);
+
+        if (this.stock == 0) {
+            this.estado = EstadoLibro.AGOTADO;
+        }
     }
 
     // Avanza según el orden C6: DISPONIBLE -> VENDIDO -> AGOTADO

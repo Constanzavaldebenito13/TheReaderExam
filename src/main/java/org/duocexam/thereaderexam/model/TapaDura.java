@@ -1,7 +1,6 @@
 package org.duocexam.thereaderexam.model;
 
 public class TapaDura extends Libro implements DescuentoClasico {
-    public static final int STOCK_MAXIMO_TAPA_DURA = 1000;
     private static final int PRECIO_BASE_TAPA_DURA = 12000;
     private static final int RECARGO_EDICION_ESPECIAL = 6000;
     private static final int DESCUENTO_CLASICO = 3000;
@@ -11,21 +10,20 @@ public class TapaDura extends Libro implements DescuentoClasico {
     private boolean descuentoClasicoActivo;
 
     public TapaDura(String codigo, String nombre, String autor, String editorial,
+                    int stock, EstadoLibro estado,
+                    String tipo, String cubierta) {
+        this(codigo, nombre, autor, editorial, stock, estado, null, tipo, cubierta);
+    }
+
+    public TapaDura(String codigo, String nombre, String autor, String editorial,
                     int stock, EstadoLibro estado, Cliente cliente,
                     String tipo, String cubierta) {
         super(codigo, nombre, autor, editorial, stock, estado, cliente);
         setTipo(tipo);
         setCubierta(cubierta);
         this.descuentoClasicoActivo = "CLASICO".equals(this.tipo);
-        validarTopeTapaDura(getStock());
     }
 
-    private void validarTopeTapaDura(int cantidadStock) {
-        if (cantidadStock > STOCK_MAXIMO_TAPA_DURA) {
-            throw new IllegalArgumentException(
-                    "El stock de Tapa dura no puede superar las " + STOCK_MAXIMO_TAPA_DURA + " unidades.");
-        }
-    }
 
     public String getTipo() {
         return tipo;
@@ -54,11 +52,8 @@ public class TapaDura extends Libro implements DescuentoClasico {
             throw new IllegalArgumentException("La cubierta no puede estar vacía.");
         }
         String normalizado = cubierta.strip().toUpperCase();
-        if (!normalizado.equals("CARTON")
-                && !normalizado.equals("TELA")
-                && !normalizado.equals("CUERO")) {
-            throw new IllegalArgumentException(
-                    "La cubierta debe ser 'carton', 'tela' o 'cuero'.");
+        if (!normalizado.equals("SI") && !normalizado.equals("NO")) {
+            throw new IllegalArgumentException("La cubierta debe ser 'si' o 'no'.");
         }
         this.cubierta = normalizado;
     }
@@ -75,12 +70,6 @@ public class TapaDura extends Libro implements DescuentoClasico {
                     "Solo se puede activar el descuento en libros de tipo 'clasico'.");
         }
         this.descuentoClasicoActivo = descuentoClasicoActivo;
-    }
-
-    @Override
-    public void setStock(int stock) {
-        validarTopeTapaDura(stock);
-        super.setStock(stock);
     }
 
     @Override
