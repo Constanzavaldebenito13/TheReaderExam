@@ -6,5 +6,8 @@ module org.duocexam.thereaderexam {
     requires net.synedra.validatorfx;
 
     opens org.duocexam.thereaderexam to javafx.fxml;
+    opens org.duocexam.thereaderexam.controller to javafx.fxml;
+
     exports org.duocexam.thereaderexam;
+    exports org.duocexam.thereaderexam.controller;
 }

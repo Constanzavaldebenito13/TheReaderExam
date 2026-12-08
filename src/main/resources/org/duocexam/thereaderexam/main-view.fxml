@@ -15,7 +15,8 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="895.0" prefWidth="1160.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1">
+<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="895.0" prefWidth="1160.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="org.duocexam.thereaderexam.controller.MainController">
    <top>
       <HBox prefHeight="64.0" prefWidth="600.0" style="-fx-background-color: #6F4E37;" BorderPane.alignment="CENTER">
          <children>
@@ -59,8 +60,14 @@
                </VBox.margin></HBox>
             <TableView accessibleRole="COMBO_BOX" prefHeight="600.0" prefWidth="930.0">
               <columns>
-                <TableColumn prefWidth="75.0" text="C1" />
-                <TableColumn prefWidth="75.0" text="C2" />
+                <TableColumn prefWidth="75.0" text="Codigo" />
+                <TableColumn prefWidth="75.0" text="Nombre" />
+                  <TableColumn prefWidth="75.0" text="Autor" />
+                  <TableColumn prefWidth="75.0" text="Editorial" />
+                  <TableColumn prefWidth="75.0" text="Stock" />
+                  <TableColumn prefWidth="75.0" text="Estado" />
+                  <TableColumn prefWidth="75.0" text="Cliente" />
+                  <TableColumn prefWidth="75.0" text="Precio" />
               </columns>
                <VBox.margin>
                   <Insets left="10.0" right="10.0" />
