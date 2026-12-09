@@ -8,8 +8,9 @@ import org.duocexam.thereaderexam.model.Libro;
 
 public class MainController {
     private static final String VISTA_FORMULARIO = "/org/duocexam/thereaderexam/main-view.fxml";
-    private static final String TODOS_LOS_ESTADOS = "Todos los estados";
     private static final String TODOS_LOS_TIPOS = "Todos";
+    private static final String TODOS_LOS_ESTADOS = "Todos los estados";
+
 
 
     //Buscador
@@ -18,9 +19,10 @@ public class MainController {
     @FXML private TextField buscarText;
     @FXML private ComboBox<String> filtroTipoBox;
     @FXML private ComboBox<String> filtroEstadoBox;
+    @FXML private Button limpiarButton;
 
 
-    //Informacion del libro
+    //Información del libro
 
     @FXML private TextArea infoText;
 
@@ -56,6 +58,11 @@ public class MainController {
     //Eliminar
 
     @FXML private Button eliminarButton;
+
+    //Datos extra
+
+    @FXML private Label lblMensaje;
+    @FXML private Label lblResumen;
 
     @FXML
     private void initialize() {
