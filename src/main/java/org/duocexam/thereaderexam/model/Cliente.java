@@ -1,11 +1,12 @@
-
 package org.duocexam.thereaderexam.model;
+
+import java.util.Locale;
 
 public class Cliente {
 
     // Atributos
 
-    private String rut;
+    private final String rut;
     private String nombreCompleto;
     private String telefono;
 
@@ -23,10 +24,6 @@ public class Cliente {
 
     public String getRut() {
         return rut;
-    }
-
-    public void setRut(String rut) {
-        this.rut = validarRut(rut);
     }
 
     public String getNombreCompleto() {
@@ -50,12 +47,28 @@ public class Cliente {
     private static String validarRut(String rut) {
 
         if (rut == null || rut.isBlank()) {
-
             throw new IllegalArgumentException(
                     "El RUT no puede estar vacío.");
         }
 
-        return rut.strip();
+        String normalizado = rut.strip()
+                .toUpperCase(Locale.ROOT);
+
+        if (!normalizado.matches(
+                "(?:[0-9]{1,8}|[0-9]{1,2}(?:\\.[0-9]{3}){2})-?[0-9K]")) {
+
+            throw new IllegalArgumentException(
+                    "El formato del RUT no es válido.");
+        }
+
+        String limpio = normalizado
+                .replace(".", "")
+                .replace("-", "");
+
+        String numero = limpio.substring(0, limpio.length() - 1);
+        char digitoVerificador = limpio.charAt(limpio.length() - 1);
+
+        return Integer.parseInt(numero) + "-" + digitoVerificador;
     }
 
     private static String validarNombreCompleto(
@@ -68,27 +81,21 @@ public class Cliente {
                     "El nombre completo no puede estar vacío.");
         }
 
-        String nombreNormalizado = nombreCompleto.strip();
+        String normalizado = nombreCompleto.strip();
 
-        if (!nombreNormalizado.matches(
-                "[a-zA-ZáéíóúÁÉÍÓÚñÑ ]+")) {
+        if (!normalizado.matches("[\\p{L} ]+")) {
 
             throw new IllegalArgumentException(
                     "El nombre completo solo debe contener letras.");
         }
 
-        return nombreNormalizado;
+        return normalizado;
     }
 
     private static String validarTelefono(String telefono) {
 
-        if (telefono == null || telefono.isBlank()) {
-
-            throw new IllegalArgumentException(
-                    "El teléfono no puede estar vacío.");
-        }
-
-        if (!telefono.matches("[0-9]{9}")) {
+        if (telefono == null
+                || !telefono.matches("[0-9]{9}")) {
 
             throw new IllegalArgumentException(
                     "El teléfono debe contener exactamente "
@@ -113,19 +120,29 @@ public class Cliente {
         this.telefono = telefonoValidado;
     }
 
+    // Identidad del cliente
+
     @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof Cliente other)) return false;
-        if (this.rut == null || other.rut == null) return false;
-        return this.rut.trim().equalsIgnoreCase(other.rut.trim());
+    public boolean equals(Object objeto) {
+
+        if (this == objeto) {
+            return true;
+        }
+
+        if (!(objeto instanceof Cliente otro)) {
+            return false;
+        }
+
+        return rut.equals(otro.rut);
     }
 
     @Override
     public int hashCode() {
-        return rut == null ? 0 : rut.trim().toUpperCase().hashCode();
+        return rut.hashCode();
     }
 
-
-
+    @Override
+    public String toString() {
+        return nombreCompleto + " (" + rut + ")";
+    }
 }
