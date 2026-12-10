@@ -1,4 +1,3 @@
-
 package org.duocexam.thereaderexam.model;
 
 import java.util.Locale;
@@ -16,37 +15,32 @@ public class TapaDura extends Libro implements DescuentoClasico {
     private static final String TIPO_CLASICO = "CLASICO";
     private static final String TIPO_EDICION_ESPECIAL = "EDICION ESPECIAL";
 
-    // Atributos propios
+    // Atributos especializados
 
     private String tipo;
     private String cubierta;
-    private boolean descuentoClasicoActivo;
 
-    // Constructor en caso de que aun no se haya vendido a algun cliente
-
-    public TapaDura(String codigo, String nombre, String autor, String editorial,
-                    int stock, EstadoLibro estado,
-                    String tipo, String cubierta) {
-        this(codigo, nombre, autor, editorial, stock, estado, null, tipo, cubierta);
-    }
-
-    //Constructor
+    // Constructores
 
     public TapaDura(String codigo, String nombre, String autor,
-                    String editorial, int stock,
-                    EstadoLibro estado, Cliente cliente,
+                    String editorial, int stock, EstadoLibro estado,
                     String tipo, String cubierta) {
+
+        this(codigo, nombre, autor, editorial,
+                stock, estado, null, tipo, cubierta);
+    }
+
+    public TapaDura(String codigo, String nombre, String autor,
+                    String editorial, int stock, EstadoLibro estado,
+                    Cliente cliente, String tipo, String cubierta) {
 
         super(codigo, nombre, autor, editorial,
                 stock, estado, cliente);
 
+        validarTopeTapaDura(stock);
+
         setTipo(tipo);
         setCubierta(cubierta);
-
-        setDescuentoClasicoActivo(
-                TIPO_CLASICO.equals(this.tipo));
-
-        validarTopeTapaDura(stock);
     }
 
     // Getters y setters
@@ -59,18 +53,16 @@ public class TapaDura extends Libro implements DescuentoClasico {
 
         String normalizado = normalizarTexto(tipo, "El tipo");
 
-        if (!TIPO_CLASICO.equals(normalizado)
-                && !TIPO_EDICION_ESPECIAL.equals(normalizado)) {
+        this.tipo = switch (normalizado) {
 
-            throw new IllegalArgumentException(
-                    "El tipo debe ser 'clasico' o 'edicion especial'.");
-        }
+            case "CLASICO", "CLÁSICO" -> TIPO_CLASICO;
 
-        this.tipo = normalizado;
+            case "EDICION ESPECIAL", "EDICIÓN ESPECIAL" ->
+                    TIPO_EDICION_ESPECIAL;
 
-        if (!TIPO_CLASICO.equals(this.tipo)) {
-            this.descuentoClasicoActivo = false;
-        }
+            default -> throw new IllegalArgumentException(
+                    "El tipo debe ser 'clásico' o 'edición especial'.");
+        };
     }
 
     public String getCubierta() {
@@ -82,40 +74,31 @@ public class TapaDura extends Libro implements DescuentoClasico {
         String normalizado = normalizarTexto(
                 cubierta, "La cubierta");
 
-        if (!normalizado.equals("SI") && !normalizado.equals("NO")) {
-            throw new IllegalArgumentException("La cubierta debe ser 'si' o 'no'.");
-        }
-        this.cubierta = normalizado;
+        this.cubierta = switch (normalizado) {
+
+            case "SI", "SÍ" -> "SI";
+
+            case "NO" -> "NO";
+
+            default -> throw new IllegalArgumentException(
+                    "La cubierta debe ser 'sí' o 'no'.");
+        };
     }
 
     // Implementación de la interfaz DescuentoClasico
 
     @Override
     public boolean isDescuentoClasicoActivo() {
-        return descuentoClasicoActivo;
-    }
-
-    @Override
-    public void setDescuentoClasicoActivo(
-            boolean descuentoClasicoActivo) {
-
-        if (descuentoClasicoActivo
-                && !TIPO_CLASICO.equals(tipo)) {
-
-            throw new IllegalStateException(
-                    "Solo se puede activar el descuento clásico "
-                            + "en libros de tipo clásico.");
-        }
-
-        this.descuentoClasicoActivo = descuentoClasicoActivo;
+        return TIPO_CLASICO.equals(tipo);
     }
 
     // Validaciones internas
 
-    private static String normalizarTexto(
-            String texto, String campo) {
+    private static String normalizarTexto(String texto,
+                                          String campo) {
 
         if (texto == null || texto.isBlank()) {
+
             throw new IllegalArgumentException(
                     campo + " es un campo obligatorio.");
         }
@@ -129,18 +112,16 @@ public class TapaDura extends Libro implements DescuentoClasico {
 
             throw new IllegalArgumentException(
                     "El stock de tapa dura no puede superar las "
-                            + STOCK_MAXIMO_TAPA_DURA
-                            + " unidades.");
+                            + STOCK_MAXIMO_TAPA_DURA + " unidades.");
         }
     }
 
-    // Especialización del control de inventario
+    // Especialización del inventario
 
     @Override
     public void setStock(int stock) {
 
         validarTopeTapaDura(stock);
-
         super.setStock(stock);
     }
 
@@ -149,19 +130,13 @@ public class TapaDura extends Libro implements DescuentoClasico {
     @Override
     public int calcularCostoVenta() {
 
-        int costo = PRECIO_BASE_TAPA_DURA;
+        if (isDescuentoClasicoActivo()) {
 
-        if (TIPO_EDICION_ESPECIAL.equals(tipo)) {
-
-            costo += RECARGO_EDICION_ESPECIAL;
-
-        } else if (TIPO_CLASICO.equals(tipo)
-                && descuentoClasicoActivo) {
-
-            costo -= DESCUENTO_CLASICO;
+            return PRECIO_BASE_TAPA_DURA
+                    - DESCUENTO_CLASICO;
         }
 
-        return costo;
+        return PRECIO_BASE_TAPA_DURA + RECARGO_EDICION_ESPECIAL;
     }
 
     @Override
@@ -174,9 +149,11 @@ public class TapaDura extends Libro implements DescuentoClasico {
                 + " | Tipo: " + tipo.toLowerCase(Locale.ROOT)
                 + " | Cubierta: " + cubierta.toLowerCase(Locale.ROOT)
                 + " | Descuento clásico: "
-                + (descuentoClasicoActivo ? "activo" : "inactivo")
+                + (isDescuentoClasicoActivo() ? "activo" : "inactivo")
                 + " | Stock: " + getStock()
                 + " | Estado: " + getEstado()
+                + " | Cliente: "
+                + (getCliente() == null ? "Sin asignar" : getCliente())
                 + " | Costo venta: $" + calcularCostoVenta();
     }
 }

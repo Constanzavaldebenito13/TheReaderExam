@@ -1,4 +1,3 @@
-
 package org.duocexam.thereaderexam.model;
 
 import java.util.Locale;
@@ -16,28 +15,24 @@ public class TapaBlanda extends Libro implements DescuentoBolsillo {
     private static final String TIPO_BOLSILLO = "BOLSILLO";
     private static final String TIPO_CLASICO = "CLASICO";
 
-    // Atributos propios
+    // Atributos especializados
 
     private String tipo;
     private String plastificado;
-    private boolean descuentoBolsilloActivo;
 
-    // Constructor en caso de que aun no se haya vendido a algun cliente
-
-    public TapaBlanda(String codigo, String nombre, String autor, String editorial,
-                      int stock, EstadoLibro estado,
-                      String tipo, String plastificado) {
-        this(codigo, nombre, autor, editorial, stock, estado, null, tipo, plastificado);
-    }
-
-
-
-    // Constructor
+    // Constructores
 
     public TapaBlanda(String codigo, String nombre, String autor,
-                      String editorial, int stock,
-                      EstadoLibro estado, Cliente cliente,
+                      String editorial, int stock, EstadoLibro estado,
                       String tipo, String plastificado) {
+
+        this(codigo, nombre, autor, editorial,
+                stock, estado, null, tipo, plastificado);
+    }
+
+    public TapaBlanda(String codigo, String nombre, String autor,
+                      String editorial, int stock, EstadoLibro estado,
+                      Cliente cliente, String tipo, String plastificado) {
 
         super(codigo, nombre, autor, editorial,
                 stock, estado, cliente);
@@ -46,9 +41,6 @@ public class TapaBlanda extends Libro implements DescuentoBolsillo {
 
         setTipo(tipo);
         setPlastificado(plastificado);
-
-        setDescuentoBolsilloActivo(
-                TIPO_BOLSILLO.equals(this.tipo));
     }
 
     // Getters y setters
@@ -61,18 +53,15 @@ public class TapaBlanda extends Libro implements DescuentoBolsillo {
 
         String normalizado = normalizarTexto(tipo, "El tipo");
 
-        if (!TIPO_BOLSILLO.equals(normalizado)
-                && !TIPO_CLASICO.equals(normalizado)) {
+        this.tipo = switch (normalizado) {
 
-            throw new IllegalArgumentException(
-                    "El tipo debe ser 'bolsillo' o 'clasico'.");
-        }
+            case "BOLSILLO" -> TIPO_BOLSILLO;
 
-        this.tipo = normalizado;
+            case "CLASICO", "CLÁSICO" -> TIPO_CLASICO;
 
-        if (!TIPO_BOLSILLO.equals(this.tipo)) {
-            this.descuentoBolsilloActivo = false;
-        }
+            default -> throw new IllegalArgumentException(
+                    "El tipo debe ser 'bolsillo' o 'clásico'.");
+        };
     }
 
     public String getPlastificado() {
@@ -84,47 +73,31 @@ public class TapaBlanda extends Libro implements DescuentoBolsillo {
         String normalizado = normalizarTexto(
                 plastificado, "El plastificado");
 
-        switch (normalizado) {
+        this.plastificado = switch (normalizado) {
 
-            case "MATE", "BRILLANTE", "SIN LAMINAR":
-                this.plastificado = normalizado;
-                break;
+            case "MATE", "BRILLANTE", "SIN LAMINAR" ->
+                    normalizado;
 
-            default:
-                throw new IllegalArgumentException(
-                        "El plastificado debe ser 'mate', "
-                                + "'brillante' o 'sin laminar'.");
-        }
+            default -> throw new IllegalArgumentException(
+                    "El plastificado debe ser 'mate', "
+                            + "'brillante' o 'sin laminar'.");
+        };
     }
 
     // Implementación de la interfaz DescuentoBolsillo
 
     @Override
     public boolean isDescuentoBolsilloActivo() {
-        return descuentoBolsilloActivo;
-    }
-
-    @Override
-    public void setDescuentoBolsilloActivo(
-            boolean descuentoBolsilloActivo) {
-
-        if (descuentoBolsilloActivo
-                && !TIPO_BOLSILLO.equals(tipo)) {
-
-            throw new IllegalStateException(
-                    "Solo se puede activar el descuento bolsillo "
-                            + "en libros de tipo bolsillo.");
-        }
-
-        this.descuentoBolsilloActivo = descuentoBolsilloActivo;
+        return TIPO_BOLSILLO.equals(tipo);
     }
 
     // Validaciones internas
 
-    private static String normalizarTexto(
-            String texto, String campo) {
+    private static String normalizarTexto(String texto,
+                                          String campo) {
 
         if (texto == null || texto.isBlank()) {
+
             throw new IllegalArgumentException(
                     campo + " es un campo obligatorio.");
         }
@@ -138,18 +111,16 @@ public class TapaBlanda extends Libro implements DescuentoBolsillo {
 
             throw new IllegalArgumentException(
                     "El stock de tapa blanda no puede superar las "
-                            + STOCK_MAXIMO_TAPA_BLANDA
-                            + " unidades.");
+                            + STOCK_MAXIMO_TAPA_BLANDA + " unidades.");
         }
     }
 
-    // Especialización del control de inventario
+    // Especialización del inventario
 
     @Override
     public void setStock(int stock) {
 
         validarTopeTapaBlanda(stock);
-
         super.setStock(stock);
     }
 
@@ -158,19 +129,13 @@ public class TapaBlanda extends Libro implements DescuentoBolsillo {
     @Override
     public int calcularCostoVenta() {
 
-        int costo = PRECIO_BASE_TAPA_BLANDA;
+        if (isDescuentoBolsilloActivo()) {
 
-        if (TIPO_CLASICO.equals(tipo)) {
-
-            costo += RECARGO_CLASICO;
-
-        } else if (TIPO_BOLSILLO.equals(tipo)
-                && descuentoBolsilloActivo) {
-
-            costo -= DESCUENTO_BOLSILLO;
+            return PRECIO_BASE_TAPA_BLANDA
+                    - DESCUENTO_BOLSILLO;
         }
 
-        return costo;
+        return PRECIO_BASE_TAPA_BLANDA + RECARGO_CLASICO;
     }
 
     @Override
@@ -184,9 +149,11 @@ public class TapaBlanda extends Libro implements DescuentoBolsillo {
                 + " | Plastificado: "
                 + plastificado.toLowerCase(Locale.ROOT)
                 + " | Descuento bolsillo: "
-                + (descuentoBolsilloActivo ? "activo" : "inactivo")
+                + (isDescuentoBolsilloActivo() ? "activo" : "inactivo")
                 + " | Stock: " + getStock()
                 + " | Estado: " + getEstado()
+                + " | Cliente: "
+                + (getCliente() == null ? "Sin asignar" : getCliente())
                 + " | Costo venta: $" + calcularCostoVenta();
     }
 }
