@@ -13,8 +13,15 @@ public abstract class Libro {
     private EstadoLibro estado;
     private Cliente cliente;
 
-    // Constructor
+    // Constructor en caso que se haya registrado el libro
 
+    protected Libro(String codigo, String nombre, String autor,
+                    String editorial, int stock, EstadoLibro estado) {
+        this(codigo, nombre, autor, editorial, stock, estado, null);
+    }
+
+
+    // Constructor
     protected Libro(String codigo, String nombre, String autor,
                     String editorial, int stock,
                     EstadoLibro estado, Cliente cliente) {
@@ -36,6 +43,8 @@ public abstract class Libro {
 
         validarEstado(estado);
         this.estado = estado;
+
+        validarCoherenciaStockEstado();
 
         setCliente(cliente);
     }
@@ -92,12 +101,23 @@ public abstract class Libro {
     public void setEstado(EstadoLibro estado) {
 
         validarEstado(estado);
-
         if (this.estado == estado) {
             return;
+
         }
 
-        if (estado != obtenerSiguienteEstado()) {
+        boolean esReposicionValida =
+                this.estado == EstadoLibro.AGOTADO
+                        && estado == EstadoLibro.DISPONIBLE
+                        && this.stock > 0;
+
+        boolean esAgotamientoPorStock =
+                estado == EstadoLibro.AGOTADO
+                        && this.stock == 0;
+
+        if (!esReposicionValida
+                && !esAgotamientoPorStock
+                && estado != obtenerSiguienteEstado()) {
             throw new IllegalStateException(
                     "No se permite cambiar el estado de "
                             + this.estado + " a " + estado + ".");
@@ -111,13 +131,11 @@ public abstract class Libro {
     }
 
     public void setCliente(Cliente cliente) {
-
-        if (cliente == null) {
-            throw new IllegalArgumentException(
-                    "El cliente no puede ser nulo.");
+        this.cliente = cliente;
+        if (this.cliente != null && this.estado == EstadoLibro.DISPONIBLE) {
+            setEstado(EstadoLibro.VENDIDO);
         }
 
-        this.cliente = cliente;
     }
 
     // Validaciones internas
@@ -152,6 +170,27 @@ public abstract class Libro {
         }
     }
 
+    private void validarCoherenciaStockEstado() {
+
+
+        if (this.stock == 0 && this.estado == EstadoLibro.DISPONIBLE) {
+            throw new IllegalArgumentException(
+                    "Un libro sin stock no puede estar DISPONIBLE.");
+        }
+
+        if (this.stock > 0 && this.estado == EstadoLibro.AGOTADO) {
+            throw new IllegalArgumentException(
+                    "Un libro con stock no puede estar AGOTADO.");
+        }
+
+        if (this.estado == EstadoLibro.VENDIDO && this.cliente == null) {
+            throw new IllegalStateException(
+                    "Un libro en estado VENDIDO debe tener un cliente asignado.");
+        }
+    }
+
+
+
     // Operaciones de inventario
 
     public void agregarStock(int cantidad) {
@@ -168,6 +207,11 @@ public abstract class Libro {
         }
 
         setStock(stock + cantidad);
+
+        if (this.stock > 0 && this.estado == EstadoLibro.AGOTADO) {
+            setEstado(EstadoLibro.DISPONIBLE);
+        }
+
     }
 
     public void descontarStock() {
@@ -188,6 +232,11 @@ public abstract class Libro {
         }
 
         setStock(stock - cantidad);
+
+        if (this.stock == 0) {
+            setEstado(EstadoLibro.AGOTADO);
+        }
+
     }
 
     // Gestión de estados
@@ -206,7 +255,7 @@ public abstract class Libro {
     }
 
     public void avanzarEstado() {
-        this.estado = obtenerSiguienteEstado();
+        setEstado(obtenerSiguienteEstado());
     }
 
     // Comportamientos especializados por las clases hijas

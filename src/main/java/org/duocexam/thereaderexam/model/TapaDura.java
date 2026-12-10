@@ -22,7 +22,15 @@ public class TapaDura extends Libro implements DescuentoClasico {
     private String cubierta;
     private boolean descuentoClasicoActivo;
 
-    // Constructor
+    // Constructor en caso de que aun no se haya vendido a algun cliente
+
+    public TapaDura(String codigo, String nombre, String autor, String editorial,
+                    int stock, EstadoLibro estado,
+                    String tipo, String cubierta) {
+        this(codigo, nombre, autor, editorial, stock, estado, null, tipo, cubierta);
+    }
+
+    //Constructor
 
     public TapaDura(String codigo, String nombre, String autor,
                     String editorial, int stock,
@@ -32,13 +40,13 @@ public class TapaDura extends Libro implements DescuentoClasico {
         super(codigo, nombre, autor, editorial,
                 stock, estado, cliente);
 
-        validarTopeTapaDura(stock);
-
         setTipo(tipo);
         setCubierta(cubierta);
 
         setDescuentoClasicoActivo(
                 TIPO_CLASICO.equals(this.tipo));
+
+        validarTopeTapaDura(stock);
     }
 
     // Getters y setters
@@ -74,17 +82,10 @@ public class TapaDura extends Libro implements DescuentoClasico {
         String normalizado = normalizarTexto(
                 cubierta, "La cubierta");
 
-        switch (normalizado) {
-
-            case "CARTON", "TELA", "CUERO":
-                this.cubierta = normalizado;
-                break;
-
-            default:
-                throw new IllegalArgumentException(
-                        "La cubierta debe ser 'carton', "
-                                + "'tela' o 'cuero'.");
+        if (!normalizado.equals("SI") && !normalizado.equals("NO")) {
+            throw new IllegalArgumentException("La cubierta debe ser 'si' o 'no'.");
         }
+        this.cubierta = normalizado;
     }
 
     // Implementación de la interfaz DescuentoClasico

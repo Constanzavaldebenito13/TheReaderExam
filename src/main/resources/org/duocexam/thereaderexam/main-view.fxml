@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
+
+<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="895.0" prefWidth="1160.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.duocexam.thereaderexam.controller.MainController">
+   <top>
+      <HBox prefHeight="64.0" prefWidth="600.0" style="-fx-background-color: #6F4E37;" BorderPane.alignment="CENTER">
+         <children>
+            <VBox prefHeight="64.0" prefWidth="610.0">
+               <children>
+                  <Label alignment="CENTER" contentDisplay="CENTER" prefHeight="74.0" prefWidth="610.0" text="The Reader" textFill="WHITE">
+                     <VBox.margin>
+                        <Insets top="20.0" />
+                     </VBox.margin>
+                     <font>
+                        <Font name="System Bold" size="26.0" />
+                     </font>
+                  </Label>
+               </children>
+            </VBox>
+         </children>
+         <BorderPane.margin>
+            <Insets />
+         </BorderPane.margin>
+      </HBox>
+   </top>
+   <center>
+      <VBox prefHeight="777.0" prefWidth="921.0" style="-fx-background-color: #D3D3D3;" BorderPane.alignment="CENTER">
+         <children>
+            <HBox prefHeight="32.0" prefWidth="871.0">
+               <children>
+                  <TextField prefHeight="25.0" prefWidth="516.0" promptText="Buscar por código,nombre,autor o editorial" />
+                  <ChoiceBox prefWidth="150.0">
+                     <HBox.margin>
+                        <Insets left="10.0" />
+                     </HBox.margin>
+                  </ChoiceBox>
+                  <ChoiceBox prefWidth="150.0">
+                     <HBox.margin>
+                        <Insets left="10.0" />
+                     </HBox.margin>
+                  </ChoiceBox>
+                  <Button fx:id="limpiarButton" mnemonicParsing="false" text="Limpiar">
+                     <HBox.margin>
+                        <Insets left="10.0" />
+                     </HBox.margin>
+                  </Button>
+               </children>
+               <VBox.margin>
+                  <Insets left="10.0" top="10.0" />
+               </VBox.margin></HBox>
+            <TableView accessibleRole="COMBO_BOX" prefHeight="600.0" prefWidth="876.0">
+              <columns>
+                <TableColumn prefWidth="128.0" text="Codigo" />
+                <TableColumn prefWidth="121.0" text="Nombre" />
+                  <TableColumn prefWidth="103.0" text="Autor" />
+                  <TableColumn minWidth="0.0" prefWidth="90.0" text="Editorial" />
+                  <TableColumn prefWidth="106.0" text="Stock" />
+                  <TableColumn prefWidth="128.0" text="Estado" />
+                  <TableColumn prefWidth="119.0" text="Cliente" />
+                  <TableColumn prefWidth="114.0" text="Precio" />
+              </columns>
+               <VBox.margin>
+                  <Insets right="10.0" />
+               </VBox.margin>
+            </TableView>
+            <HBox prefHeight="0.0" prefWidth="842.0">
+               <children>
+                  <Button mnemonicParsing="false" prefHeight="25.0" prefWidth="100.0" text="Nuevo Libro">
+                     <HBox.margin>
+                        <Insets left="10.0" top="10.0" />
+                     </HBox.margin>
+                  </Button>
+                  <Button mnemonicParsing="false" prefHeight="25.0" prefWidth="55.0" text="Editar">
+                     <HBox.margin>
+                        <Insets left="10.0" top="10.0" />
+                     </HBox.margin>
+                  </Button>
+                  <Button layoutX="91.0" layoutY="10.0" mnemonicParsing="false" text="Eliminar">
+                     <HBox.margin>
+                        <Insets left="680.0" top="10.0" />
+                     </HBox.margin>
+                  </Button>
+               </children></HBox>
+         </children>
+         <BorderPane.margin>
+            <Insets />
+         </BorderPane.margin>
+      </VBox>
+   </center>
+   <left>
+      <VBox prefHeight="811.0" prefWidth="230.0" style="-fx-background-color: #D3D3D3;" BorderPane.alignment="CENTER">
+         <children>
+            <Label alignment="CENTER" prefHeight="17.0" prefWidth="241.0" text="Informacion libro">
+               <VBox.margin>
+                  <Insets right="10.0" />
+               </VBox.margin></Label>
+            <TextArea prefHeight="606.0" prefWidth="220.0" VBox.vgrow="ALWAYS">
+               <VBox.margin>
+                  <Insets left="10.0" />
+               </VBox.margin>
+            </TextArea>
+            <Separator layoutX="10.0" layoutY="711.0" prefWidth="200.0">
+               <VBox.margin>
+                  <Insets top="10.0" />
+               </VBox.margin>
+            </Separator>
+            <Label text="Estado">
+               <VBox.margin>
+                  <Insets left="10.0" top="10.0" />
+               </VBox.margin>
+            </Label>
+            <Button mnemonicParsing="false" prefHeight="25.0" prefWidth="114.0" text="Avanzar Estado">
+               <VBox.margin>
+                  <Insets left="60.0" />
+               </VBox.margin>
+            </Button>
+            <Separator prefHeight="22.0" prefWidth="230.0">
+               <VBox.margin>
+                  <Insets />
+               </VBox.margin>
+            </Separator>
+            <Label prefHeight="17.0" prefWidth="73.0" text="Venta">
+               <VBox.margin>
+                  <Insets left="10.0" />
+               </VBox.margin>
+            </Label>
+            <HBox prefHeight="46.0">
+               <children>
+                  <Label prefHeight="17.0" prefWidth="95.0" text="Unidades">
+                     <HBox.margin>
+                        <Insets left="10.0" top="2.0" />
+                     </HBox.margin>
+                  </Label>
+                  <Spinner>
+                     <HBox.margin>
+                        <Insets />
+                     </HBox.margin>
+                  </Spinner>
+                  <Button mnemonicParsing="false" prefHeight="25.0" prefWidth="100.0" style="-fx-background-color: #6F4E37;" text="Vender" textFill="WHITE">
+                     <HBox.margin>
+                        <Insets left="10.0" />
+                     </HBox.margin>
+                  </Button>
+               </children>
+            </HBox>
+         </children>
+         <BorderPane.margin>
+            <Insets />
+         </BorderPane.margin>
+      </VBox>
+   </left>
+   <bottom>
+      <VBox prefHeight="37.0" prefWidth="1160.0" BorderPane.alignment="CENTER">
+         <children>
+            <Label fx:id="lblMensaje" />
+            <Label fx:id="lblResumen" layoutX="10.0" layoutY="10.0" />
+         </children>
+         <BorderPane.margin>
+            <Insets />
+         </BorderPane.margin></VBox>
+   </bottom>
+</BorderPane>

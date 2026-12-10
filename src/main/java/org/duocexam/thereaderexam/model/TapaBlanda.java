@@ -22,6 +22,16 @@ public class TapaBlanda extends Libro implements DescuentoBolsillo {
     private String plastificado;
     private boolean descuentoBolsilloActivo;
 
+    // Constructor en caso de que aun no se haya vendido a algun cliente
+
+    public TapaBlanda(String codigo, String nombre, String autor, String editorial,
+                      int stock, EstadoLibro estado,
+                      String tipo, String plastificado) {
+        this(codigo, nombre, autor, editorial, stock, estado, null, tipo, plastificado);
+    }
+
+
+
     // Constructor
 
     public TapaBlanda(String codigo, String nombre, String autor,

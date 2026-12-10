@@ -112,4 +112,20 @@ public class Cliente {
         this.nombreCompleto = nombreValidado;
         this.telefono = telefonoValidado;
     }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Cliente other)) return false;
+        if (this.rut == null || other.rut == null) return false;
+        return this.rut.trim().equalsIgnoreCase(other.rut.trim());
+    }
+
+    @Override
+    public int hashCode() {
+        return rut == null ? 0 : rut.trim().toUpperCase().hashCode();
+    }
+
+
+
 }
