@@ -1,11 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.geometry.*?>
-<?import javafx.scene.control.*?>
-<?import javafx.scene.layout.*?>
-<?import javafx.scene.text.*?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ChoiceBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.Spinner?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
 
-<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="895.0" prefWidth="1160.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.duocexam.thereaderexam.controller.MainController">
+<?import javafx.scene.control.ComboBox?>
+<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="895.0" prefWidth="1160.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.duocexam.thereaderexam.controller.MainController">
    <top>
       <HBox prefHeight="64.0" prefWidth="600.0" style="-fx-background-color: #6F4E37;" BorderPane.alignment="CENTER">
          <children>
@@ -32,18 +43,18 @@
          <children>
             <HBox prefHeight="32.0" prefWidth="871.0">
                <children>
-                  <TextField prefHeight="25.0" prefWidth="516.0" promptText="Buscar por código,nombre,autor o editorial" />
-                  <ChoiceBox prefWidth="150.0">
+                  <TextField fx:id="buscarText" prefHeight="25.0" prefWidth="516.0" promptText="Buscar por código,nombre,autor o editorial" />
+                  <ComboBox fx:id="filtroTipoBox" prefWidth="150.0">
                      <HBox.margin>
                         <Insets left="10.0" />
                      </HBox.margin>
-                  </ChoiceBox>
-                  <ChoiceBox prefWidth="150.0">
+                  </ComboBox>
+                  <ComboBox fx:id="filtroEstadoBox" prefWidth="150.0">
                      <HBox.margin>
                         <Insets left="10.0" />
                      </HBox.margin>
-                  </ChoiceBox>
-                  <Button fx:id="limpiarButton" mnemonicParsing="false" text="Limpiar">
+                  </ComboBox>
+                  <Button fx:id="limpiarButton" mnemonicParsing="false" onAction="#onLimpiar" text="Limpiar">
                      <HBox.margin>
                         <Insets left="10.0" />
                      </HBox.margin>
@@ -52,16 +63,17 @@
                <VBox.margin>
                   <Insets left="10.0" top="10.0" />
                </VBox.margin></HBox>
-            <TableView accessibleRole="COMBO_BOX" prefHeight="600.0" prefWidth="876.0">
+            <Label fx:id="indicadorLabel" />
+            <TableView fx:id="tblLibros" accessibleRole="COMBO_BOX" prefHeight="600.0" prefWidth="876.0">
               <columns>
-                <TableColumn prefWidth="128.0" text="Codigo" />
-                <TableColumn prefWidth="121.0" text="Nombre" />
-                  <TableColumn prefWidth="103.0" text="Autor" />
-                  <TableColumn minWidth="0.0" prefWidth="90.0" text="Editorial" />
-                  <TableColumn prefWidth="106.0" text="Stock" />
-                  <TableColumn prefWidth="128.0" text="Estado" />
-                  <TableColumn prefWidth="119.0" text="Cliente" />
-                  <TableColumn prefWidth="114.0" text="Precio" />
+                <TableColumn fx:id="codigoCol" prefWidth="128.0" text="Codigo" />
+                <TableColumn fx:id="nombreCol" prefWidth="121.0" text="Nombre" />
+                  <TableColumn fx:id="autorCol" prefWidth="103.0" text="Autor" />
+                  <TableColumn fx:id="editorialCol" minWidth="0.0" prefWidth="90.0" text="Editorial" />
+                  <TableColumn fx:id="stockCol" prefWidth="106.0" text="Stock" />
+                  <TableColumn fx:id="estadoCol" prefWidth="128.0" text="Estado" />
+                  <TableColumn fx:id="clienteCol" prefWidth="119.0" text="Cliente" />
+                  <TableColumn fx:id="precioCol" prefWidth="114.0" text="Precio" />
               </columns>
                <VBox.margin>
                   <Insets right="10.0" />
@@ -69,17 +81,17 @@
             </TableView>
             <HBox prefHeight="0.0" prefWidth="842.0">
                <children>
-                  <Button mnemonicParsing="false" prefHeight="25.0" prefWidth="100.0" text="Nuevo Libro">
+                  <Button fx:id="nuevoLibroButton" mnemonicParsing="false" onAction="#onNuevoLibro" prefHeight="25.0" prefWidth="100.0" text="Nuevo Libro">
                      <HBox.margin>
                         <Insets left="10.0" top="10.0" />
                      </HBox.margin>
                   </Button>
-                  <Button mnemonicParsing="false" prefHeight="25.0" prefWidth="55.0" text="Editar">
+                  <Button fx:id="editarButton" mnemonicParsing="false" onAction="#onEditar" prefHeight="25.0" prefWidth="55.0" text="Editar">
                      <HBox.margin>
                         <Insets left="10.0" top="10.0" />
                      </HBox.margin>
                   </Button>
-                  <Button layoutX="91.0" layoutY="10.0" mnemonicParsing="false" text="Eliminar">
+                  <Button fx:id="eliminarButton" layoutX="91.0" layoutY="10.0" mnemonicParsing="false" onAction="#onEliminar" text="Eliminar">
                      <HBox.margin>
                         <Insets left="680.0" top="10.0" />
                      </HBox.margin>
@@ -98,7 +110,7 @@
                <VBox.margin>
                   <Insets right="10.0" />
                </VBox.margin></Label>
-            <TextArea prefHeight="606.0" prefWidth="220.0" VBox.vgrow="ALWAYS">
+            <TextArea fx:id="infoText" prefHeight="606.0" prefWidth="220.0" VBox.vgrow="ALWAYS">
                <VBox.margin>
                   <Insets left="10.0" />
                </VBox.margin>
@@ -113,7 +125,7 @@
                   <Insets left="10.0" top="10.0" />
                </VBox.margin>
             </Label>
-            <Button mnemonicParsing="false" prefHeight="25.0" prefWidth="114.0" text="Avanzar Estado">
+            <Button fx:id="AvanzarEstadoBtn" mnemonicParsing="false" onAction="#onAvanzarEstado" prefHeight="25.0" prefWidth="114.0" text="Avanzar Estado">
                <VBox.margin>
                   <Insets left="60.0" />
                </VBox.margin>
@@ -130,17 +142,17 @@
             </Label>
             <HBox prefHeight="46.0">
                <children>
-                  <Label prefHeight="17.0" prefWidth="95.0" text="Unidades">
+                  <Label fx:id="unidadesLabel" prefHeight="17.0" prefWidth="95.0" text="Unidades">
                      <HBox.margin>
                         <Insets left="10.0" top="2.0" />
                      </HBox.margin>
                   </Label>
-                  <Spinner>
+                  <Spinner fx:id="unidadesSpinner">
                      <HBox.margin>
                         <Insets />
                      </HBox.margin>
                   </Spinner>
-                  <Button mnemonicParsing="false" prefHeight="25.0" prefWidth="100.0" style="-fx-background-color: #6F4E37;" text="Vender" textFill="WHITE">
+                  <Button fx:id="venderButton" mnemonicParsing="false" onAction="#onVender" prefHeight="25.0" prefWidth="100.0" style="-fx-background-color: #6F4E37;" text="Vender" textFill="WHITE">
                      <HBox.margin>
                         <Insets left="10.0" />
                      </HBox.margin>
