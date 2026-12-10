@@ -4,6 +4,7 @@ module org.duocexam.thereaderexam {
 
     requires org.controlsfx.controls;
     requires net.synedra.validatorfx;
+    requires java.sql;
 
     opens org.duocexam.thereaderexam to javafx.fxml;
     opens org.duocexam.thereaderexam.controller to javafx.fxml;
