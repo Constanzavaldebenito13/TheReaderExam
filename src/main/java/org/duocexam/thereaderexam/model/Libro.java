@@ -44,9 +44,11 @@ public abstract class Libro {
         validarEstado(estado);
         this.estado = estado;
 
+        setCliente(cliente);
+
         validarCoherenciaStockEstado();
 
-        setCliente(cliente);
+
     }
 
     // Getters y setters
@@ -94,38 +96,6 @@ public abstract class Libro {
         this.stock = stock;
     }
 
-    public EstadoLibro getEstado() {
-        return estado;
-    }
-
-    public void setEstado(EstadoLibro estado) {
-
-        validarEstado(estado);
-        if (this.estado == estado) {
-            return;
-
-        }
-
-        boolean esReposicionValida =
-                this.estado == EstadoLibro.AGOTADO
-                        && estado == EstadoLibro.DISPONIBLE
-                        && this.stock > 0;
-
-        boolean esAgotamientoPorStock =
-                estado == EstadoLibro.AGOTADO
-                        && this.stock == 0;
-
-        if (!esReposicionValida
-                && !esAgotamientoPorStock
-                && estado != obtenerSiguienteEstado()) {
-            throw new IllegalStateException(
-                    "No se permite cambiar el estado de "
-                            + this.estado + " a " + estado + ".");
-        }
-
-        this.estado = estado;
-    }
-
     public Cliente getCliente() {
         return cliente;
     }
@@ -137,6 +107,58 @@ public abstract class Libro {
         }
 
     }
+
+    public EstadoLibro getEstado() {
+        return estado;
+    }
+
+    public void setEstado(EstadoLibro estado) {
+        validarEstado(estado);
+        if (this.estado == estado) {
+            return;
+        }
+
+        if (estado == EstadoLibro.VENDIDO && this.cliente == null) {
+            throw new IllegalStateException(
+                    "Un libro en estado VENDIDO debe tener un cliente asignado.");
+        }
+
+        if (estado == EstadoLibro.AGOTADO && this.stock > 0) {
+            throw new IllegalStateException(
+                    "Un libro con stock no puede estar AGOTADO.");
+        }
+
+        if (estado == EstadoLibro.DISPONIBLE && this.stock == 0) {
+            throw new IllegalStateException(
+                    "Un libro sin stock no puede estar DISPONIBLE.");
+        }
+
+        boolean esReposicionDesdeAgotado =
+                this.estado == EstadoLibro.AGOTADO
+                        && estado == EstadoLibro.DISPONIBLE
+                        && this.stock > 0;
+
+        boolean esAgotamientoValido =
+                estado == EstadoLibro.AGOTADO
+                        && this.stock == 0
+                        && (this.estado == EstadoLibro.DISPONIBLE || this.estado == EstadoLibro.VENDIDO);
+
+        boolean esVentaDesdeDisponible =
+                this.estado == EstadoLibro.DISPONIBLE
+                        && estado == EstadoLibro.VENDIDO
+                        && this.cliente != null;
+
+        if (!esReposicionDesdeAgotado && !esAgotamientoValido && !esVentaDesdeDisponible) {
+            throw new IllegalStateException(
+                    "No se permite cambiar el estado de "
+                            + this.estado + " a " + estado + ".");
+        }
+
+        this.estado = estado;
+    }
+
+
+
 
     // Validaciones internas
 

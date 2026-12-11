@@ -7,9 +7,9 @@ import java.sql.SQLException;
 
 public class ConexionBD {
 
-    private static final String URL = "jdbc:mysql://localhost:3306/thereaderexam";
-    private static final String USUARIO = "Admin";
-    private static final String CLAVE = "Admin!";
+    private static final String URL = "jdbc:mysql://localhost:3306/the_reader";
+    private static final String USUARIO = "root";
+    private static final String CLAVE = "Admin";
 
     private ConexionBD() {
     }

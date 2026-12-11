@@ -21,6 +21,11 @@ import org.duocexam.thereaderexam.model.Libro;
 import org.duocexam.thereaderexam.model.TapaBlanda;
 import org.duocexam.thereaderexam.model.TapaDura;
 import org.duocexam.thereaderexam.model.Venta;
+import org.duocexam.thereaderexam.dao.LibroDao;
+import org.duocexam.thereaderexam.dao.ClienteDao;
+import org.duocexam.thereaderexam.dao.MySQLLibroDAO;
+import org.duocexam.thereaderexam.dao.MySQLClienteDAO;
+import org.duocexam.thereaderexam.dao.PersistenciaException;
 
 import java.io.IOException;
 
@@ -46,8 +51,6 @@ public class MainController {
 
     @FXML private TextArea infoText;
 
-    //Estado
-    @FXML private Button AvanzarEstadoBtn;
 
     //Venta
     @FXML private Label unidadesLabel;
@@ -83,7 +86,10 @@ public class MainController {
     @FXML private Label lblMensaje;
     @FXML private Label lblResumen;
 
-  //cuando tengamos el dao esto se modifica
+
+    private final LibroDao libroDao = new MySQLLibroDAO();
+    private final ClienteDao clienteDao = new MySQLClienteDAO();
+
     private final ObservableList<Libro> libros = FXCollections.observableArrayList();
     private FilteredList<Libro> filtrados;
 
@@ -101,8 +107,11 @@ public class MainController {
         lblResumen.setStyle("-fx-background-color: #6F4E37; -fx-text-fill: white; "
                 + "-fx-font-weight: bold; -fx-padding: 6 12 6 12;");
 
-        cargarDatosDePrueba();   // borrar cuando hagamos el DAO
-
+        try {
+            libros.setAll(libroDao.obtenerTodos());
+        } catch (PersistenciaException e) {
+            mostrarMensaje("Error al cargar los libros: " + e.getMessage(), true);
+        }
         aplicarFiltros();
         lblMensaje.setText("");
     }
@@ -191,7 +200,6 @@ public class MainController {
     private void configurarSeleccion() {
         BooleanBinding sinSeleccion = tblLibros.getSelectionModel().selectedItemProperty().isNull();
 
-        AvanzarEstadoBtn.disableProperty().bind(sinSeleccion);
         venderButton.disableProperty().bind(sinSeleccion);
         eliminarButton.disableProperty().bind(sinSeleccion);
         editarButton.disableProperty().bind(sinSeleccion);
@@ -226,14 +234,19 @@ public class MainController {
                 return;
             }
 
-            libros.add(nuevo);   // con DAO: dao.insertar(nuevo) antes de agregarlo
+            libroDao.insertar(nuevo);
+            libros.add(nuevo);
+
             aplicarFiltros();
             tblLibros.getSelectionModel().select(nuevo);
             mostrarMensaje("Libro " + nuevo.getCodigo() + " agregado.", false);
 
         } catch (IOException e) {
-            e.printStackTrace();   // el detalle real aparece en la consola de IntelliJ
+            e.printStackTrace();
             mostrarMensaje("No se pudo abrir el formulario de libro (" + causaRaiz(e) + ").", true);
+
+        } catch (PersistenciaException e) {
+            mostrarMensaje("Error al guardar el libro: " + e.getMessage(), true);
         }
     }
 
@@ -254,13 +267,16 @@ public class MainController {
             mostrarModal(raiz, "Editar libro");
 
             if (formulario.getLibroCreado() != null) {   // null = canceló
-                refrescarVista();   // con DAO: dao.actualizar(libro)
+                libroDao.actualizar(libro);
+                refrescarVista();
                 mostrarMensaje("Libro " + libro.getCodigo() + " actualizado.", false);
             }
 
         } catch (IOException e) {
-            e.printStackTrace();   // el detalle real aparece en la consola de IntelliJ
+            e.printStackTrace();
             mostrarMensaje("No se pudo abrir el formulario de libro (" + causaRaiz(e) + ").", true);
+        } catch (PersistenciaException e) {
+            mostrarMensaje("Error al actualizar el libro: " + e.getMessage(), true);
         }
     }
 
@@ -272,8 +288,17 @@ public class MainController {
         }
 
         try {
-            if (libro.getStock() == 0) {
+            int stockActual = libro.getStock();
+            int unidades = unidadesSpinner.getValue();
+
+            if (stockActual <= 0) {
                 throw new IllegalStateException("El libro está agotado y no se puede vender.");
+            }
+            if (unidades <= 0) {
+                throw new IllegalArgumentException("La cantidad a vender debe ser mayor que 0.");
+            }
+            if (unidades > stockActual) {
+                throw new IllegalStateException("No hay suficiente stock disponible (stock actual: " + stockActual + ").");
             }
 
             Cliente cliente = pedirCliente();
@@ -281,31 +306,52 @@ public class MainController {
                 return; // canceló el registro del cliente
             }
 
-            Venta venta = new Venta(libro, cliente, unidadesSpinner.getValue());
-            venta.confirmar();   // con DAO: dao.actualizar(libro)
+            Venta venta = new Venta(libro, cliente, unidades);
+
+            if (clienteDao.existe(cliente.getRut())) {
+                clienteDao.actualizar(cliente);
+            } else {
+                clienteDao.insertar(cliente);
+            }
+
+            venta.confirmar();
+            libroDao.actualizar(libro);
 
             refrescarVista();
             mostrarMensaje(venta.obtenerResumen(), false);
 
         } catch (IOException e) {
-            e.printStackTrace();   // el detalle real aparece en la consola de IntelliJ
+            e.printStackTrace();
             mostrarMensaje("No se pudo abrir el formulario de cliente (" + causaRaiz(e) + ").", true);
         } catch (IllegalArgumentException | IllegalStateException e) {
             mostrarMensaje(e.getMessage(), true);
+        } catch (PersistenciaException e) {
+            refrescarVista();
+            String detalle = (e.getCause() != null && e.getCause().getMessage() != null)
+                    ? e.getCause().getMessage()
+                    : e.getMessage();
+            mostrarMensaje("Error al registrar la venta: " + detalle, true);
         }
     }
 
     @FXML
     private void onAvanzarEstado() {
         Libro libro = tblLibros.getSelectionModel().getSelectedItem();
+
         if (libro == null) {
+            mostrarMensaje("Selecciona un libro primero.", true);
             return;
         }
 
         try {
-            libro.avanzarEstado();   // con DAO: dao.actualizar(libro)
+            libro.avanzarEstado();
+            libroDao.actualizar(libro);
+
             refrescarVista();
             mostrarMensaje("Estado actualizado a " + libro.getEstado() + ".", false);
+
+        } catch (PersistenciaException e) {
+            mostrarMensaje("Error al actualizar el estado: " + e.getMessage(), true);
         } catch (IllegalArgumentException | IllegalStateException e) {
             mostrarMensaje(e.getMessage(), true);
         }
@@ -314,22 +360,38 @@ public class MainController {
     @FXML
     private void onEliminar() {
         Libro libro = tblLibros.getSelectionModel().getSelectedItem();
+
         if (libro == null) {
+            mostrarMensaje("Selecciona un libro primero.", true);
             return;
         }
 
-        Alert alerta = new Alert(Alert.AlertType.CONFIRMATION,
+        Alert alerta = new Alert(
+                Alert.AlertType.CONFIRMATION,
                 "¿Eliminar el libro " + libro.getCodigo() + " - " + libro.getNombre() + "?",
-                ButtonType.YES, ButtonType.NO);
+                ButtonType.YES,
+                ButtonType.NO
+        );
+
         alerta.setHeaderText(null);
         alerta.setTitle("Eliminar libro");
 
         if (alerta.showAndWait().orElse(ButtonType.NO) == ButtonType.YES) {
-            libros.remove(libro);   // con DAO: dao.eliminar(...)
-            aplicarFiltros();
-            mostrarMensaje("Libro " + libro.getCodigo() + " eliminado.", false);
+            try {
+                libroDao.eliminar(libro.getCodigo());
+
+                libros.remove(libro);
+                aplicarFiltros();
+
+                mostrarMensaje("Libro " + libro.getCodigo() + " eliminado.", false);
+
+            } catch (PersistenciaException e) {
+                mostrarMensaje("Error al eliminar el libro: " + e.getMessage(), true);
+            }
         }
     }
+
+
 
     @FXML
     private void onLimpiar() {

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="DataSourcePerFileMappings">
+    <file url="file://$PROJECT_DIR$/script/the_reader_mysql.sql" value="c0a72280-417f-4484-b834-a54cc432227e" />
+    <file url="file://$PROJECT_DIR$/src/main/java/org/duocexam/thereaderexam/dao/MySQLClienteDAO.java" value="c0a72280-417f-4484-b834-a54cc432227e" />
+    <file url="file://$PROJECT_DIR$/src/main/java/org/duocexam/thereaderexam/dao/MySQLLibroDAO.java" value="c0a72280-417f-4484-b834-a54cc432227e" />
+  </component>
+</project>
