@@ -1,4 +1,4 @@
-# The Reader
+The Reader
 
 Aplicación de escritorio para administrar el inventario de una librería. Permite registrar libros, controlar su stock y venderlos a clientes.
 
