@@ -2,53 +2,65 @@
 
 Aplicación de escritorio para administrar el inventario de una librería. Permite registrar libros, controlar su stock y venderlos a clientes.
 
-## ¿Qué puedes hacer?
+## Funcionalidades
 
 - Agregar libros nuevos (tapa blanda o tapa dura).
-- Editar los datos de un libro ya registrado.
+- Editar los datos de un libro registrado.
 - Eliminar libros del inventario.
 - Buscar libros y filtrarlos por tipo o por estado.
 - Vender libros indicando la cantidad de unidades y los datos del cliente.
-- Cambiar el estado de un libro: disponible, vendido o agotado.
-- Ver en pantalla un resumen del inventario: total de libros, disponibles, vendidos, agotados y valor del inventario.
+- Cambiar el estado de un libro: **disponible**, **vendido** o **agotado**.
+- Ver un resumen del inventario: total de libros, disponibles, vendidos, agotados y valor total del inventario.
 
 ## Tipos de libro
 
-**Tapa blanda**
-- Puede ser de bolsillo o clásico.
-- Tiene un plastificado: mate, brillante o sin laminar.
-- Los libros de bolsillo pueden tener un descuento.
+### Tapa blanda
+- Formato: bolsillo o clásico.
+- Plastificado: mate, brillante o sin laminar.
+- Los libros de bolsillo pueden tener descuento.
 - Stock máximo: 2000 unidades.
 
-**Tapa dura**
-- Puede ser clásico o edición especial.
-- Puede tener o no cubierta.
-- Los libros clásicos pueden tener un descuento.
+### Tapa dura
+- Formato: clásico o edición especial.
+- Puede tener o no sobrecubierta.
+- Los libros clásicos pueden tener descuento.
 - Stock máximo: 1000 unidades.
 
-## Cómo se usa
+## Estados de un libro
 
-1. Abre la aplicación. Verás la lista de libros y el resumen del inventario.
-2. Para agregar un libro, presiona **Nuevo libro**, completa el formulario y presiona **Guardar**.
-3. Para editar o eliminar un libro, selecciónalo en la tabla y usa el botón correspondiente.
-4. Para vender, selecciona un libro, elige las unidades y presiona **Vender**. Se te pedirán los datos del cliente.
-5. Usa el buscador y los filtros para encontrar libros más rápido.
+| Estado | Significado |
+|---|---|
+| Disponible | Tiene stock y se puede vender. |
+| Vendido | Se registró una venta del libro. |
+| Agotado | No tiene stock; no se puede vender. |
+
+## Uso
+
+1. Abre la aplicación: verás la lista de libros y el resumen del inventario.
+2. **Agregar:** presiona **Nuevo libro**, completa el formulario y presiona **Guardar**.
+3. **Editar o eliminar:** selecciona un libro en la tabla y usa el botón correspondiente.
+4. **Vender:** selecciona un libro, elige las unidades y presiona **Vender**. Se te pedirán los datos del cliente.
+5. **Buscar:** usa el buscador y los filtros para encontrar libros más rápido.
 
 ## Reglas importantes
 
-- El código de cada libro es único y no se puede cambiar después de crearlo.
-- Un libro sin stock queda automáticamente como agotado y no se puede vender.
-- El formato de un libro (tapa blanda o dura) no se puede cambiar una vez creado.
-- Los descuentos solo se pueden activar en los tipos que los permiten.
+- El código de cada libro es único y no se puede modificar después de crearlo.
+- Un libro sin stock pasa automáticamente a **agotado** y no se puede vender.
+- El formato (tapa blanda o tapa dura) no se puede cambiar una vez creado el libro.
+- Los descuentos solo se pueden activar en los tipos que los permiten (bolsillo en tapa blanda, clásico en tapa dura).
 
 ## Requisitos
 
-- Java 21 o superior.
-- Maven.
+- Java 21 o superior
+- Maven
 
-## Estado del proyecto
+## Instalación y ejecución
 
-Por ahora los libros se guardan solo en memoria, es decir, los datos se pierden al cerrar la aplicación. La conexión a una base de datos MySQL está preparada, pero todavía no está activada.
+```bash
+git clone <url-del-repositorio>
+cd the-reader
+mvn clean javafx:run
+```
 
 ## Tecnologías
 
