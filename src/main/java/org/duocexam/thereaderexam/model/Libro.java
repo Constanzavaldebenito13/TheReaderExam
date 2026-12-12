@@ -1,12 +1,10 @@
 package org.duocexam.thereaderexam.model;
 
+import java.text.Normalizer;
+
 public abstract class Libro implements GestionableLibro {
 
-    // Constantes del negocio
-
     private static final int STOCK_MAXIMO = 10000;
-
-    // Atributos comunes
 
     private final String codigo;
     private String nombre;
@@ -16,34 +14,28 @@ public abstract class Libro implements GestionableLibro {
     private EstadoLibro estado;
     private Cliente cliente;
 
-    // Constructores
-
     protected Libro(String codigo, String nombre, String autor,
-                    String editorial, int stock,
-                    EstadoLibro estado) {
+                    String editorial, int stock, EstadoLibro estado) {
 
-        this(codigo, nombre, autor, editorial,
-                stock, estado, null);
+        this(codigo, nombre, autor, editorial, stock, estado, null);
     }
 
     protected Libro(String codigo, String nombre, String autor,
-                    String editorial, int stock,
-                    EstadoLibro estado, Cliente cliente) {
+                    String editorial, int stock, EstadoLibro estado,
+                    Cliente cliente) {
 
         this.codigo = validarCodigo(codigo);
-        this.nombre = validarTexto(nombre, "El nombre");
-        this.autor = validarTexto(autor, "El autor");
-        this.editorial = validarTexto(editorial, "La editorial");
+        this.nombre = validarTexto(nombre, "El nombre", 200, true);
+        this.autor = validarTexto(autor, "El autor", 150, false);
+        this.editorial = validarTexto(editorial, "La editorial", 150, false);
 
         validarStock(stock);
         validarCoherencia(stock, estado, cliente);
 
         this.stock = stock;
         this.estado = estado;
-        this.cliente = cliente;
+        this.cliente = cliente == null ? null : cliente.copiar();
     }
-
-    // Getters y setters
 
     public String getCodigo() {
         return codigo;
@@ -54,7 +46,7 @@ public abstract class Libro implements GestionableLibro {
     }
 
     public void setNombre(String nombre) {
-        this.nombre = validarTexto(nombre, "El nombre");
+        this.nombre = validarTexto(nombre, "El nombre", 200, true);
     }
 
     public String getAutor() {
@@ -62,7 +54,7 @@ public abstract class Libro implements GestionableLibro {
     }
 
     public void setAutor(String autor) {
-        this.autor = validarTexto(autor, "El autor");
+        this.autor = validarTexto(autor, "El autor", 150, false);
     }
 
     public String getEditorial() {
@@ -70,7 +62,8 @@ public abstract class Libro implements GestionableLibro {
     }
 
     public void setEditorial(String editorial) {
-        this.editorial = validarTexto(editorial, "La editorial");
+        this.editorial = validarTexto(
+                editorial, "La editorial", 150, false);
     }
 
     public int getStock() {
@@ -82,62 +75,34 @@ public abstract class Libro implements GestionableLibro {
         validarStock(stock);
 
         EstadoLibro nuevoEstado = estado;
+        Cliente nuevoCliente = cliente;
 
-        if (stock == 0 && estado == EstadoLibro.DISPONIBLE) {
+        if (stock == 0) {
             nuevoEstado = EstadoLibro.AGOTADO;
 
-        } else if (stock > 0 && estado == EstadoLibro.AGOTADO) {
+        } else if (estado == EstadoLibro.AGOTADO) {
             nuevoEstado = EstadoLibro.DISPONIBLE;
+            nuevoCliente = null;
         }
 
-        validarCoherencia(stock, nuevoEstado, cliente);
+        validarCoherencia(stock, nuevoEstado, nuevoCliente);
 
         this.stock = stock;
         this.estado = nuevoEstado;
+        this.cliente = nuevoCliente;
     }
 
     public EstadoLibro getEstado() {
         return estado;
     }
 
-    public void setEstado(EstadoLibro estado) {
-
-        validarEstado(estado);
-
-        if (this.estado == estado) {
-            return;
-        }
-
-        if (estado != obtenerSiguienteEstado()) {
-
-            throw new IllegalStateException(
-                    "No se permite cambiar el estado de "
-                            + this.estado + " a " + estado + ".");
-        }
-
-        validarCoherencia(stock, estado, cliente);
-
-        this.estado = estado;
-    }
-
     public Cliente getCliente() {
-        return cliente;
+        return cliente == null ? null : cliente.copiar();
     }
-
-    public void setCliente(Cliente cliente) {
-
-        validarCoherencia(stock, estado, cliente);
-
-        this.cliente = cliente;
-    }
-
-    // Validaciones internas
 
     private static String validarCodigo(String codigo) {
 
-        if (codigo == null
-                || !codigo.matches("[A-Z]{3}[0-9]{3}")) {
-
+        if (codigo == null || !codigo.matches("[A-Z]{3}[0-9]{3}")) {
             throw new IllegalArgumentException(
                     "El código debe tener 3 letras mayúsculas "
                             + "y 3 dígitos (ej: TRD101).");
@@ -146,34 +111,57 @@ public abstract class Libro implements GestionableLibro {
         return codigo;
     }
 
-    private static String validarTexto(String texto,
-                                       String campo) {
+    private static String validarTexto(String texto, String campo,
+                                       int maximo, boolean esTitulo) {
 
         if (texto == null || texto.isBlank()) {
-
             throw new IllegalArgumentException(
                     campo + " no puede estar vacío.");
         }
 
-        return texto.strip();
+        String normalizado = Normalizer.normalize(
+                texto.strip(), Normalizer.Form.NFC);
+
+        if (normalizado.codePointCount(0, normalizado.length()) > maximo) {
+            throw new IllegalArgumentException(
+                    campo + " no puede superar los "
+                            + maximo + " caracteres.");
+        }
+
+        if (normalizado.codePoints().anyMatch(Character::isISOControl)) {
+            throw new IllegalArgumentException(
+                    campo + " contiene caracteres de control no válidos.");
+        }
+
+        if (esTitulo) {
+
+            if (!normalizado.codePoints()
+                    .anyMatch(Character::isLetterOrDigit)) {
+
+                throw new IllegalArgumentException(
+                        campo + " debe contener letras o números.");
+            }
+
+        } else {
+
+            if (!normalizado.codePoints().anyMatch(Character::isLetter)
+                    || !normalizado.matches(
+                    "[\\p{L}\\p{M}\\p{N} .,'’\\-&()/]+")) {
+
+                throw new IllegalArgumentException(
+                        campo + " contiene caracteres no válidos.");
+            }
+        }
+
+        return normalizado;
     }
 
     private static void validarStock(int stock) {
 
         if (stock < 0 || stock > STOCK_MAXIMO) {
-
             throw new IllegalArgumentException(
                     "El stock debe estar entre 0 y "
                             + STOCK_MAXIMO + " unidades.");
-        }
-    }
-
-    private static void validarEstado(EstadoLibro estado) {
-
-        if (estado == null) {
-
-            throw new IllegalArgumentException(
-                    "El estado del libro no puede ser nulo.");
         }
     }
 
@@ -181,53 +169,53 @@ public abstract class Libro implements GestionableLibro {
                                           EstadoLibro estado,
                                           Cliente cliente) {
 
-        validarEstado(estado);
-
-        if (stock == 0
-                && estado == EstadoLibro.DISPONIBLE) {
-
+        if (estado == null) {
             throw new IllegalArgumentException(
-                    "Un libro sin stock no puede estar DISPONIBLE.");
+                    "El estado del libro no puede ser nulo.");
         }
 
-        if (stock > 0
-                && estado == EstadoLibro.AGOTADO) {
+        switch (estado) {
 
-            throw new IllegalArgumentException(
-                    "Un libro con stock no puede estar AGOTADO.");
-        }
+            case DISPONIBLE -> {
+                if (stock <= 0 || cliente != null) {
+                    throw new IllegalArgumentException(
+                            "Un libro disponible debe tener stock positivo "
+                                    + "y no tener un cliente asociado.");
+                }
+            }
 
-        if (estado == EstadoLibro.VENDIDO
-                && cliente == null) {
+            case VENDIDO -> {
+                if (stock <= 0 || cliente == null) {
+                    throw new IllegalArgumentException(
+                            "Un libro vendido debe tener stock positivo "
+                                    + "y un cliente asociado.");
+                }
+            }
 
-            throw new IllegalStateException(
-                    "Un libro en estado VENDIDO "
-                            + "debe tener un cliente asignado.");
+            case AGOTADO -> {
+                if (stock != 0) {
+                    throw new IllegalArgumentException(
+                            "Un libro agotado debe tener stock cero.");
+                }
+            }
         }
     }
-
-    // Operaciones de inventario
 
     @Override
     public void agregarStock(int cantidad) {
 
         if (cantidad <= 0) {
-
             throw new IllegalArgumentException(
                     "La cantidad a agregar debe ser positiva.");
         }
 
         if (cantidad > STOCK_MAXIMO - stock) {
-
             throw new IllegalArgumentException(
-                    "La cantidad ingresada supera "
-                            + "el límite general de stock.");
+                    "La cantidad ingresada supera el límite general de stock.");
         }
 
         setStock(stock + cantidad);
     }
-
-    // Sobrecarga
 
     public void descontarStock() {
         descontarStock(1);
@@ -237,45 +225,83 @@ public abstract class Libro implements GestionableLibro {
     public void descontarStock(int cantidad) {
 
         if (cantidad <= 0) {
-
             throw new IllegalArgumentException(
                     "La cantidad a descontar debe ser positiva.");
         }
 
         if (cantidad > stock) {
-
             throw new IllegalStateException(
-                    "Stock insuficiente. Unidades disponibles: "
-                            + stock + ".");
+                    "Stock insuficiente. Unidades disponibles: " + stock);
         }
 
         setStock(stock - cantidad);
     }
 
-    // Gestión de estados
+    @Override
+    public void avanzarEstado() {
 
-    private EstadoLibro obtenerSiguienteEstado() {
+        switch (estado) {
 
-        return switch (estado) {
+            case DISPONIBLE -> {
 
-            case DISPONIBLE -> EstadoLibro.VENDIDO;
+                if (cliente == null || stock <= 0) {
+                    throw new IllegalStateException(
+                            "Debe registrar una venta para cambiar "
+                                    + "el estado a VENDIDO.");
+                }
 
-            case VENDIDO -> EstadoLibro.AGOTADO;
+                estado = EstadoLibro.VENDIDO;
+            }
+
+            case VENDIDO -> {
+
+                if (stock != 0) {
+                    throw new IllegalStateException(
+                            "No se puede agotar un libro que todavía tiene stock.");
+                }
+
+                estado = EstadoLibro.AGOTADO;
+            }
 
             case AGOTADO -> throw new IllegalStateException(
                     "El libro ya se encuentra en el último estado.");
-        };
+        }
     }
 
-    @Override
-    public void avanzarEstado() {
-        setEstado(obtenerSiguienteEstado());
-    }
+    void registrarSalida(Cliente comprador, int cantidad) {
 
-    // Comportamientos especializados por las clases hijas
+        if (comprador == null) {
+            throw new IllegalArgumentException(
+                    "Debe indicar el cliente de la venta.");
+        }
+
+        if (cantidad <= 0) {
+            throw new IllegalArgumentException(
+                    "La cantidad a vender debe ser positiva.");
+        }
+
+        if (estado == EstadoLibro.AGOTADO || cantidad > stock) {
+            throw new IllegalStateException(
+                    "Stock insuficiente. Unidades disponibles: " + stock);
+        }
+
+        cliente = comprador.copiar();
+
+        if (estado == EstadoLibro.DISPONIBLE) {
+            avanzarEstado();
+        }
+
+        stock -= cantidad;
+
+        if (stock == 0) {
+            avanzarEstado();
+        }
+    }
 
     @Override
     public abstract String obtenerDetalle();
 
     public abstract int calcularCostoVenta();
+
+    public abstract Libro copiar();
 }

@@ -37,3 +37,17 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
+### Configuracion local y credenciales ###
+.idea/dataSources/
+.idea/dataSources.xml
+.idea/dataSources.local.xml
+.idea/data_source_mapping.xml
+.idea/sqldialects.xml
+.idea/inspectionProfiles/
+.idea/workspace.xml
+.idea/shelf/
+.env
+.env.*
+!.env.example
+*.log

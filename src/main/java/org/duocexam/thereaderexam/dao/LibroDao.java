@@ -3,19 +3,20 @@ package org.duocexam.thereaderexam.dao;
 import org.duocexam.thereaderexam.model.Libro;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface LibroDao {
 
-    List<Libro> obtenerTodos() throws PersistenciaException;
+    List<Libro> obtenerTodos();
 
+    Optional<Libro> buscarPorCodigo(String codigo);
 
-    void insertar(Libro libro) throws PersistenciaException;
+    boolean existe(String codigo);
 
+    void insertar(Libro libro);
 
-    void actualizar(Libro libro) throws PersistenciaException;
+    void actualizar(Libro original, Libro cambios);
 
-
-    void eliminar(int id) throws PersistenciaException;
+    void eliminar(String codigo);
 }
-
 

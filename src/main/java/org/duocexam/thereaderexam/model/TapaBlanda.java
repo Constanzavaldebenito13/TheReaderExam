@@ -4,8 +4,6 @@ import java.util.Locale;
 
 public class TapaBlanda extends Libro implements DescuentoBolsillo {
 
-    // Constantes del negocio
-
     public static final int STOCK_MAXIMO_TAPA_BLANDA = 2000;
 
     private static final int PRECIO_BASE_TAPA_BLANDA = 8000;
@@ -15,12 +13,8 @@ public class TapaBlanda extends Libro implements DescuentoBolsillo {
     private static final String TIPO_BOLSILLO = "BOLSILLO";
     private static final String TIPO_CLASICO = "CLASICO";
 
-    // Atributos especializados
-
     private String tipo;
     private String plastificado;
-
-    // Constructores
 
     public TapaBlanda(String codigo, String nombre, String autor,
                       String editorial, int stock, EstadoLibro estado,
@@ -34,16 +28,13 @@ public class TapaBlanda extends Libro implements DescuentoBolsillo {
                       String editorial, int stock, EstadoLibro estado,
                       Cliente cliente, String tipo, String plastificado) {
 
-        super(codigo, nombre, autor, editorial,
-                stock, estado, cliente);
+        super(codigo, nombre, autor, editorial, stock, estado, cliente);
 
         validarTopeTapaBlanda(stock);
 
         setTipo(tipo);
         setPlastificado(plastificado);
     }
-
-    // Getters y setters
 
     public String getTipo() {
         return tipo;
@@ -75,8 +66,7 @@ public class TapaBlanda extends Libro implements DescuentoBolsillo {
 
         this.plastificado = switch (normalizado) {
 
-            case "MATE", "BRILLANTE", "SIN LAMINAR" ->
-                    normalizado;
+            case "MATE", "BRILLANTE", "SIN LAMINAR" -> normalizado;
 
             default -> throw new IllegalArgumentException(
                     "El plastificado debe ser 'mate', "
@@ -84,20 +74,14 @@ public class TapaBlanda extends Libro implements DescuentoBolsillo {
         };
     }
 
-    // Implementación de la interfaz DescuentoBolsillo
-
     @Override
     public boolean isDescuentoBolsilloActivo() {
         return TIPO_BOLSILLO.equals(tipo);
     }
 
-    // Validaciones internas
-
-    private static String normalizarTexto(String texto,
-                                          String campo) {
+    private static String normalizarTexto(String texto, String campo) {
 
         if (texto == null || texto.isBlank()) {
-
             throw new IllegalArgumentException(
                     campo + " es un campo obligatorio.");
         }
@@ -108,31 +92,25 @@ public class TapaBlanda extends Libro implements DescuentoBolsillo {
     private static void validarTopeTapaBlanda(int stock) {
 
         if (stock > STOCK_MAXIMO_TAPA_BLANDA) {
-
             throw new IllegalArgumentException(
                     "El stock de tapa blanda no puede superar las "
                             + STOCK_MAXIMO_TAPA_BLANDA + " unidades.");
         }
     }
 
-    // Especialización del inventario
-
     @Override
     public void setStock(int stock) {
 
         validarTopeTapaBlanda(stock);
+
         super.setStock(stock);
     }
-
-    // Comportamientos polimórficos
 
     @Override
     public int calcularCostoVenta() {
 
         if (isDescuentoBolsilloActivo()) {
-
-            return PRECIO_BASE_TAPA_BLANDA
-                    - DESCUENTO_BOLSILLO;
+            return PRECIO_BASE_TAPA_BLANDA - DESCUENTO_BOLSILLO;
         }
 
         return PRECIO_BASE_TAPA_BLANDA + RECARGO_CLASICO;
@@ -140,6 +118,8 @@ public class TapaBlanda extends Libro implements DescuentoBolsillo {
 
     @Override
     public String obtenerDetalle() {
+
+        Cliente cliente = getCliente();
 
         return "Libro Tapa Blanda [" + getCodigo() + "]"
                 + " - " + getNombre()
@@ -153,7 +133,23 @@ public class TapaBlanda extends Libro implements DescuentoBolsillo {
                 + " | Stock: " + getStock()
                 + " | Estado: " + getEstado()
                 + " | Cliente: "
-                + (getCliente() == null ? "Sin asignar" : getCliente())
+                + (cliente == null ? "Sin asignar" : cliente)
                 + " | Costo venta: $" + calcularCostoVenta();
+    }
+
+    @Override
+    public TapaBlanda copiar() {
+
+        return new TapaBlanda(
+                getCodigo(),
+                getNombre(),
+                getAutor(),
+                getEditorial(),
+                getStock(),
+                getEstado(),
+                getCliente(),
+                tipo,
+                plastificado
+        );
     }
 }

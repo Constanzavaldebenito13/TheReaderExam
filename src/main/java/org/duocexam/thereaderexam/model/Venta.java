@@ -4,7 +4,7 @@ import java.time.LocalDateTime;
 
 public class Venta {
 
-    // Atributos
+    public static final int MAXIMO_LIBROS_POR_CLIENTE = 5;
 
     private final Long id;
     private final Libro libro;
@@ -13,66 +13,84 @@ public class Venta {
     private final int precioUnitario;
     private final LocalDateTime fecha;
 
-    // Constructor interno
-
     private Venta(Long id, Libro libro, Cliente cliente,
                   int cantidad, int precioUnitario,
                   LocalDateTime fecha) {
 
         if (id != null && id <= 0) {
-
             throw new IllegalArgumentException(
                     "El identificador de la venta debe ser positivo.");
         }
 
-        if (libro == null) {
-
+        if (libro == null || cliente == null) {
             throw new IllegalArgumentException(
-                    "La venta debe tener un libro asociado.");
+                    "La venta debe tener un libro y un cliente asociados.");
         }
 
-        if (cliente == null) {
-
+        if (cantidad <= 0 || cantidad > MAXIMO_LIBROS_POR_CLIENTE) {
             throw new IllegalArgumentException(
-                    "La venta debe tener un cliente asociado.");
-        }
-
-        if (cantidad <= 0) {
-
-            throw new IllegalArgumentException(
-                    "La cantidad de libros debe ser positiva.");
+                    "La cantidad de una venta debe estar entre 1 y 5.");
         }
 
         if (precioUnitario <= 0) {
-
             throw new IllegalArgumentException(
                     "El precio unitario debe ser positivo.");
         }
 
         if (fecha == null) {
-
             throw new IllegalArgumentException(
                     "La fecha de venta es obligatoria.");
         }
 
         this.id = id;
-        this.libro = libro;
-        this.cliente = cliente;
+        this.libro = libro.copiar();
+        this.cliente = cliente.copiar();
         this.cantidad = cantidad;
         this.precioUnitario = precioUnitario;
         this.fecha = fecha;
     }
 
-    // Registro de una nueva venta
+    public static void validarLimite(long unidadesCompradas, int cantidad) {
 
-    public static Venta registrar(Libro libro,
-                                  Cliente cliente,
-                                  int cantidad) {
-
-        if (libro == null) {
-
+        if (unidadesCompradas < 0) {
             throw new IllegalArgumentException(
-                    "Debe seleccionar un libro para realizar la venta.");
+                    "El acumulado de compras no puede ser negativo.");
+        }
+
+        if (cantidad <= 0) {
+            throw new IllegalArgumentException(
+                    "La cantidad a vender debe ser positiva.");
+        }
+
+        if (unidadesCompradas >= MAXIMO_LIBROS_POR_CLIENTE
+                || cantidad > MAXIMO_LIBROS_POR_CLIENTE - unidadesCompradas) {
+
+            long restantes = Math.max(
+                    0, MAXIMO_LIBROS_POR_CLIENTE - unidadesCompradas);
+
+            throw new IllegalStateException(
+                    "El cliente no puede superar los 5 libros comprados. "
+                            + "Unidades compradas: " + unidadesCompradas
+                            + ". Unidades restantes: " + restantes + ".");
+        }
+    }
+
+    public static Venta registrar(Libro libro, Cliente cliente,
+                                  int cantidad, long unidadesCompradas) {
+
+        if (libro == null || cliente == null) {
+            throw new IllegalArgumentException(
+                    "Debe indicar el libro y el cliente de la venta.");
+        }
+
+        validarLimite(unidadesCompradas, cantidad);
+
+        if (libro.getEstado() == EstadoLibro.AGOTADO
+                || cantidad > libro.getStock()) {
+
+            throw new IllegalStateException(
+                    "Stock insuficiente. Unidades disponibles: "
+                            + libro.getStock());
         }
 
         Venta venta = new Venta(
@@ -84,83 +102,29 @@ public class Venta {
                 LocalDateTime.now().withNano(0)
         );
 
-        validarDisponibilidad(libro, cantidad);
-
-        // Asociación del cliente comprador
-
-        libro.setCliente(cliente);
-
-        // Transición de DISPONIBLE a VENDIDO
-
-        if (libro.getEstado() == EstadoLibro.DISPONIBLE) {
-
-            libro.avanzarEstado();
-        }
-
-        // Actualización del inventario
-
-        libro.descontarStock(cantidad);
-
-        // Transición de VENDIDO a AGOTADO
-
-        if (libro.getStock() == 0) {
-
-            libro.avanzarEstado();
-        }
+        libro.registrarSalida(cliente, cantidad);
 
         return venta;
     }
 
-    // Reconstrucción de una venta almacenada en la BD
-
-    public static Venta rehidratar(long id,
-                                   Libro libro,
-                                   Cliente cliente,
-                                   int cantidad,
-                                   int precioUnitario,
+    public static Venta rehidratar(long id, Libro libro, Cliente cliente,
+                                   int cantidad, int precioUnitario,
                                    LocalDateTime fecha) {
 
         return new Venta(
-                id,
-                libro,
-                cliente,
-                cantidad,
-                precioUnitario,
-                fecha
-        );
+                id, libro, cliente, cantidad, precioUnitario, fecha);
     }
-
-    // Validaciones internas
-
-    private static void validarDisponibilidad(
-            Libro libro, int cantidad) {
-
-        if (libro.getEstado() == EstadoLibro.AGOTADO) {
-
-            throw new IllegalStateException(
-                    "No se puede vender un libro agotado.");
-        }
-
-        if (cantidad > libro.getStock()) {
-
-            throw new IllegalStateException(
-                    "Stock insuficiente. Unidades disponibles: "
-                            + libro.getStock() + ".");
-        }
-    }
-
-    // Getters
 
     public Long getId() {
         return id;
     }
 
     public Libro getLibro() {
-        return libro;
+        return libro.copiar();
     }
 
     public Cliente getCliente() {
-        return cliente;
+        return cliente.copiar();
     }
 
     public int getCantidad() {
@@ -175,10 +139,7 @@ public class Venta {
         return fecha;
     }
 
-    // Comportamientos de la venta
-
     public long calcularTotal() {
-
         return (long) cantidad * precioUnitario;
     }
 

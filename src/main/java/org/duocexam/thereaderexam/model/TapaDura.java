@@ -4,8 +4,6 @@ import java.util.Locale;
 
 public class TapaDura extends Libro implements DescuentoClasico {
 
-    // Constantes del negocio
-
     public static final int STOCK_MAXIMO_TAPA_DURA = 1000;
 
     private static final int PRECIO_BASE_TAPA_DURA = 12000;
@@ -15,12 +13,8 @@ public class TapaDura extends Libro implements DescuentoClasico {
     private static final String TIPO_CLASICO = "CLASICO";
     private static final String TIPO_EDICION_ESPECIAL = "EDICION ESPECIAL";
 
-    // Atributos especializados
-
     private String tipo;
     private String cubierta;
-
-    // Constructores
 
     public TapaDura(String codigo, String nombre, String autor,
                     String editorial, int stock, EstadoLibro estado,
@@ -34,16 +28,13 @@ public class TapaDura extends Libro implements DescuentoClasico {
                     String editorial, int stock, EstadoLibro estado,
                     Cliente cliente, String tipo, String cubierta) {
 
-        super(codigo, nombre, autor, editorial,
-                stock, estado, cliente);
+        super(codigo, nombre, autor, editorial, stock, estado, cliente);
 
         validarTopeTapaDura(stock);
 
         setTipo(tipo);
         setCubierta(cubierta);
     }
-
-    // Getters y setters
 
     public String getTipo() {
         return tipo;
@@ -71,8 +62,7 @@ public class TapaDura extends Libro implements DescuentoClasico {
 
     public void setCubierta(String cubierta) {
 
-        String normalizado = normalizarTexto(
-                cubierta, "La cubierta");
+        String normalizado = normalizarTexto(cubierta, "La cubierta");
 
         this.cubierta = switch (normalizado) {
 
@@ -85,20 +75,14 @@ public class TapaDura extends Libro implements DescuentoClasico {
         };
     }
 
-    // Implementación de la interfaz DescuentoClasico
-
     @Override
     public boolean isDescuentoClasicoActivo() {
         return TIPO_CLASICO.equals(tipo);
     }
 
-    // Validaciones internas
-
-    private static String normalizarTexto(String texto,
-                                          String campo) {
+    private static String normalizarTexto(String texto, String campo) {
 
         if (texto == null || texto.isBlank()) {
-
             throw new IllegalArgumentException(
                     campo + " es un campo obligatorio.");
         }
@@ -109,31 +93,25 @@ public class TapaDura extends Libro implements DescuentoClasico {
     private static void validarTopeTapaDura(int stock) {
 
         if (stock > STOCK_MAXIMO_TAPA_DURA) {
-
             throw new IllegalArgumentException(
                     "El stock de tapa dura no puede superar las "
                             + STOCK_MAXIMO_TAPA_DURA + " unidades.");
         }
     }
 
-    // Especialización del inventario
-
     @Override
     public void setStock(int stock) {
 
         validarTopeTapaDura(stock);
+
         super.setStock(stock);
     }
-
-    // Comportamientos polimórficos
 
     @Override
     public int calcularCostoVenta() {
 
         if (isDescuentoClasicoActivo()) {
-
-            return PRECIO_BASE_TAPA_DURA
-                    - DESCUENTO_CLASICO;
+            return PRECIO_BASE_TAPA_DURA - DESCUENTO_CLASICO;
         }
 
         return PRECIO_BASE_TAPA_DURA + RECARGO_EDICION_ESPECIAL;
@@ -141,6 +119,8 @@ public class TapaDura extends Libro implements DescuentoClasico {
 
     @Override
     public String obtenerDetalle() {
+
+        Cliente cliente = getCliente();
 
         return "Libro Tapa Dura [" + getCodigo() + "]"
                 + " - " + getNombre()
@@ -153,7 +133,23 @@ public class TapaDura extends Libro implements DescuentoClasico {
                 + " | Stock: " + getStock()
                 + " | Estado: " + getEstado()
                 + " | Cliente: "
-                + (getCliente() == null ? "Sin asignar" : getCliente())
+                + (cliente == null ? "Sin asignar" : cliente)
                 + " | Costo venta: $" + calcularCostoVenta();
+    }
+
+    @Override
+    public TapaDura copiar() {
+
+        return new TapaDura(
+                getCodigo(),
+                getNombre(),
+                getAutor(),
+                getEditorial(),
+                getStock(),
+                getEstado(),
+                getCliente(),
+                tipo,
+                cubierta
+        );
     }
 }

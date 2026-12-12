@@ -1,26 +1,19 @@
 package org.duocexam.thereaderexam.model;
 
+import java.text.Normalizer;
 import java.util.Locale;
 
 public class Cliente {
-
-    // Atributos
 
     private final String rut;
     private String nombreCompleto;
     private String telefono;
 
-    // Constructor
-
-    public Cliente(String rut, String nombreCompleto,
-                   String telefono) {
-
+    public Cliente(String rut, String nombreCompleto, String telefono) {
         this.rut = validarRut(rut);
         this.nombreCompleto = validarNombreCompleto(nombreCompleto);
         this.telefono = validarTelefono(telefono);
     }
-
-    // Getters y setters
 
     public String getRut() {
         return rut;
@@ -42,20 +35,19 @@ public class Cliente {
         this.telefono = validarTelefono(telefono);
     }
 
-    // Validaciones internas
-
-    private static String validarRut(String rut) {
+    public static String validarRut(String rut) {
 
         if (rut == null || rut.isBlank()) {
             throw new IllegalArgumentException(
                     "El RUT no puede estar vacío.");
         }
 
-        String normalizado = rut.strip()
-                .toUpperCase(Locale.ROOT);
+        String normalizado = rut.strip().toUpperCase(Locale.ROOT);
 
         if (!normalizado.matches(
-                "(?:[0-9]{1,8}|[0-9]{1,2}(?:\\.[0-9]{3}){2})-?[0-9K]")) {
+                "(?:[0-9]{1,8}-?[0-9K]"
+                        + "|[0-9]{1,3}\\.[0-9]{3}-[0-9K]"
+                        + "|[0-9]{1,2}\\.[0-9]{3}\\.[0-9]{3}-[0-9K])")) {
 
             throw new IllegalArgumentException(
                     "El formato del RUT no es válido.");
@@ -65,28 +57,64 @@ public class Cliente {
                 .replace(".", "")
                 .replace("-", "");
 
-        String numero = limpio.substring(0, limpio.length() - 1);
-        char digitoVerificador = limpio.charAt(limpio.length() - 1);
+        String cuerpo = limpio.substring(0, limpio.length() - 1);
+        char digitoIngresado = limpio.charAt(limpio.length() - 1);
 
-        return Integer.parseInt(numero) + "-" + digitoVerificador;
+        int numero = Integer.parseInt(cuerpo);
+
+        if (numero <= 0) {
+            throw new IllegalArgumentException(
+                    "El número del RUT debe ser positivo.");
+        }
+
+        int suma = 0;
+        int factor = 2;
+        int restante = numero;
+
+        while (restante > 0) {
+            suma += (restante % 10) * factor;
+            restante /= 10;
+            factor = factor == 7 ? 2 : factor + 1;
+        }
+
+        int resultado = 11 - suma % 11;
+
+        char digitoEsperado = switch (resultado) {
+            case 11 -> '0';
+            case 10 -> 'K';
+            default -> Character.forDigit(resultado, 10);
+        };
+
+        if (digitoIngresado != digitoEsperado) {
+            throw new IllegalArgumentException(
+                    "El dígito verificador del RUT no es válido.");
+        }
+
+        return numero + "-" + digitoEsperado;
     }
 
-    private static String validarNombreCompleto(
-            String nombreCompleto) {
+    private static String validarNombreCompleto(String nombreCompleto) {
 
-        if (nombreCompleto == null
-                || nombreCompleto.isBlank()) {
-
+        if (nombreCompleto == null || nombreCompleto.isBlank()) {
             throw new IllegalArgumentException(
                     "El nombre completo no puede estar vacío.");
         }
 
-        String normalizado = nombreCompleto.strip();
+        String normalizado = Normalizer.normalize(
+                nombreCompleto.strip(), Normalizer.Form.NFC);
 
-        if (!normalizado.matches("[\\p{L} ]+")) {
+        if (normalizado.codePointCount(0, normalizado.length()) > 150) {
+            throw new IllegalArgumentException(
+                    "El nombre completo no puede superar los 150 caracteres.");
+        }
+
+        if (!normalizado.matches(
+                "\\p{L}[\\p{L}\\p{M}]*"
+                        + "(?:(?: +|\\. ?|['’\\-])"
+                        + "\\p{L}[\\p{L}\\p{M}]*)*\\.?")) {
 
             throw new IllegalArgumentException(
-                    "El nombre completo solo debe contener letras.");
+                    "El nombre completo contiene caracteres no válidos.");
         }
 
         return normalizado;
@@ -94,33 +122,26 @@ public class Cliente {
 
     private static String validarTelefono(String telefono) {
 
-        if (telefono == null
-                || !telefono.matches("[0-9]{9}")) {
-
+        if (telefono == null || !telefono.matches("[0-9]{9}")) {
             throw new IllegalArgumentException(
-                    "El teléfono debe contener exactamente "
-                            + "9 dígitos numéricos.");
+                    "El teléfono debe contener exactamente 9 dígitos numéricos.");
         }
 
         return telefono;
     }
 
-    // Comportamientos del cliente
+    public void actualizarDatos(String nombreCompleto, String telefono) {
 
-    public void actualizarDatos(String nombreCompleto,
-                                String telefono) {
-
-        String nombreValidado =
-                validarNombreCompleto(nombreCompleto);
-
-        String telefonoValidado =
-                validarTelefono(telefono);
+        String nombreValidado = validarNombreCompleto(nombreCompleto);
+        String telefonoValidado = validarTelefono(telefono);
 
         this.nombreCompleto = nombreValidado;
         this.telefono = telefonoValidado;
     }
 
-    // Identidad del cliente
+    public Cliente copiar() {
+        return new Cliente(rut, nombreCompleto, telefono);
+    }
 
     @Override
     public boolean equals(Object objeto) {
